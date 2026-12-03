@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2a0306">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Prathamesh &amp; Prajakta · Wedding Invitation</title>
+  <meta name="description" content="You are invited to the wedding of Prathamesh and Prajakta, 9–10 February 2027, Pune.">
+  <meta property="og:title" content="Prathamesh &amp; Prajakta · Wedding Invitation">
+  <meta property="og:description" content="An invitation is hiding under the glitter ✨">
+  <meta property="og:url" content="https://prathameshsphulpagar.github.io/prathamesh-prajakta/">
+  <meta property="og:image" content="https://prathameshsphulpagar.github.io/prathamesh-prajakta/assets/video/stage_poster.jpg">
+  <link rel="preload" href="assets/fonts/GreatVibes-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="app">
+    <!-- ============ 1. glitter -> curtains -> names over the dancing couple ============ -->
+    <section id="intro" aria-label="Invitation">
+      <div class="stage" id="stage">
+        <video id="vCurtain" muted playsinline preload="auto" poster="assets/video/curtain_poster.jpg"
+               src="assets/video/curtain_open.mp4"></video>
+        <video id="vLoop" muted playsinline loop preload="auto" poster="assets/video/stage_poster.jpg"
+               src="assets/video/stage_loop.mp4"></video>
+        <div class="names" id="names" aria-live="polite">
+          <p class="blessing" data-k="blessing"></p>
+          <p class="headline" data-k="headline"></p>
+          <h1><span class="script groom" data-k="groom"></span>
+              <span class="script amp">&amp;</span>
+              <span class="script bride" data-k="bride"></span></h1>
+          <p class="invite" data-k="invite_line"></p>
+          <p class="date" data-k="date_short"></p>
+          <p class="venue" data-k="venue_short"></p>
+        </div>
+        <button class="scroll-hint" id="scrollHint" aria-label="Scroll to continue"><span>Scroll</span><i></i></button>
+        <div class="glitter" id="glitter">
+          <canvas id="glitterCanvas" aria-hidden="true"></canvas>
+          <div class="g-top">
+            <p class="g-hint" data-k="intro_hint"></p>
+            <p class="g-mono" data-k="monogram"></p>
+          </div>
+          <div class="g-bottom">
+            <p class="g-blow script" id="gBlow" data-k="intro_blow"></p>
+            <p class="g-sub" id="gSub" data-k="intro_blow_sub"></p>
+            <div class="g-meter"><i id="gMeter"></i></div>
+            <button class="pill" id="gStart"><span data-k="intro_tap"></span> ✨</button>
+            <button class="g-skip" id="gSkip" hidden>Can't blow? Tap here</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 2. letter in a red lace envelope (pulled out as you scroll) ============ -->
+    <section id="letter" class="sec satin" aria-label="Letter">
+      <div class="envelope" id="envelope">
+        <div class="env-back"></div>
+        <article class="card paper" id="letterCard">
+          <i class="pin" aria-hidden="true"></i>
+          <h2 class="script" data-k="letter_title"></h2>
+          <p class="body" data-k="letter_body"></p>
+          <p class="sign script" data-k="letter_sign"></p>
+        </article>
+        <div class="env-front"></div>
+      </div>
+    </section>
+
+    <!-- ============ 3. save the date: turn the calendar pages ============ -->
+    <section id="dates" class="sec wine" aria-label="Save the date">
+      <h2 class="title script reveal" data-k="save_title"></h2>
+      <p class="sub reveal" data-k="save_sub"></p>
+      <div class="calendar-wrap reveal">
+        <svg class="pearls" id="pearls" viewBox="0 0 60 260" aria-hidden="true"></svg>
+        <div class="calendar" id="calendar" role="button" tabindex="0" aria-label="Turn the calendar page">
+          <div class="cal-head" data-k="monogram"></div>
+        </div>
+      </div>
+      <p class="date-line reveal" data-k="save_line"></p>
+      <p class="date-line2 reveal" data-k="save_line2"></p>
+      <div class="reveal btn-row"><button class="pill gold" data-action="calendar">Add to my calendar</button></div>
+    </section>
+
+    <!-- ============ 4. the celebrations (timeline on ivory) ============ -->
+    <section id="schedule" class="sec ivory" aria-label="Schedule">
+      <div class="lace top"></div>
+      <h2 class="title script reveal" data-k="schedule_title"></h2>
+      <p class="sub reveal" data-k="schedule_sub"></p>
+      <div id="days"></div>
+      <div class="lace bottom"></div>
+    </section>
+
+    <!-- ============ 5. where ============ -->
+    <section id="venue" class="sec wine" aria-label="Venue">
+      <h2 class="title script reveal">Where</h2>
+      <div class="arch reveal"><video id="venueVideo" src="assets/video/venue_loop.mp4" poster="assets/img/venue.jpg" muted playsinline preload="auto" aria-label="The bride and groom exchanging garlands on the mandap"></video></div>
+      <h3 class="venue-name reveal" data-k="venue.name"></h3>
+      <p class="venue-addr reveal" data-k="venue.address"></p>
+      <div class="btn-row reveal"><a class="pill gold" id="directions" target="_blank" rel="noopener">Get directions</a></div>
+      <div class="map-card reveal"><iframe id="map" title="Map of the venue" loading="lazy"
+           referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+      <div class="two-col reveal">
+        <div><h4 class="script">By car</h4><p data-k="venue.by_car"></p></div>
+        <div><h4 class="script">When</h4><p data-k="venue.when"></p></div>
+      </div>
+    </section>
+
+    <!-- ============ 6. RSVP ============ -->
+    <section id="rsvp" class="sec wine" aria-label="Reply">
+      <form class="card paper rsvp reveal" id="rsvpForm" autocomplete="on">
+        <h2 class="script" data-k="rsvp_title"></h2>
+        <p class="sub" data-k="rsvp_sub"></p>
+        <label>Your full name<input name="name" required maxlength="60"></label>
+        <fieldset>
+          <legend>Will you come?</legend>
+          <label class="opt"><input type="radio" name="come" value="yes" checked> Yes, with pleasure</label>
+          <label class="opt"><input type="radio" name="come" value="no"> Sadly, I can't come</label>
+          <label class="opt"><input type="radio" name="come" value="later"> I'll reply a little later</label>
+        </fieldset>
+        <label>A note for the couple<textarea name="note" rows="3" maxlength="300"></textarea></label>
+        <button class="pill ruby" type="submit">Send my reply</button>
+      </form>
+      <footer class="foot">
+        <p class="blessing small" data-k="blessing"></p>
+        <p><button class="link" id="replay">Replay the opening ✨</button> · <button class="link" data-action="share">Share this invitation</button></p>
+      </footer>
+    </section>
+  </main>
+
+  <a class="sticky pill gold" id="sticky" href="#rsvp">Reply to the invitation</a>
+
+  <dialog id="calDialog">
+    <form method="dialog">
+      <h3 class="script">Add to my calendar</h3>
+      <div id="calLinks"></div>
+      <button class="link">Close</button>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="js/details.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
