@@ -4,9 +4,9 @@ window.INVITE = {
  "monogram": "P & P",
  "blessing": "॥ श्री गणेशाय नमः ॥",
  "intro_hint": "An invitation is hiding under the glitter",
- "intro_blow": "Blow on the glitter",
- "intro_blow_sub": "one gentle breath is enough",
- "intro_tap": "Tap to begin",
+ "intro_blow": "Swipe the glitter away",
+ "intro_blow_sub": "or tap anywhere to open",
+ "intro_tap": "Swipe to open",
  "headline": "Together with their families",
  "invite_line": "invite you to celebrate their wedding",
  "date_short": "10 · 02 · 2027",
@@ -74,6 +74,7 @@ window.INVITE = {
    ]
   }
  ],
+ "countdown_to": "2027-02-10T11:30:00+05:30",
  "venue": {
   "name": "Shree Ganesh Garden Lawns & Banquet",
   "address": "Sinhgad Rd, near Nanded, Nanded Fata, Pandurang Industrial Area, Nanded, Pune, Maharashtra 411068",
@@ -89,5 +90,7 @@ window.INVITE = {
  "rsvp_whatsapp": "",
  "save_line2": "Sakharpuda, Sangeet and Haldi on the evening before",
  "schedule_title": "The celebrations",
- "schedule_sub": "How our days will unfold"
+ "schedule_sub": "How our days will unfold",
+ "countdown_title": "Counting down to our forever",
+ "countdown_done": "Today we become one"
 };

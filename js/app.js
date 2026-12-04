@@ -1,6 +1,7 @@
 /* Prathamesh & Prajakta — interactive invitation.
- * Flow: glitter card (blow into the mic, or swipe / tap) -> Blender curtain video -> names written over the
- * turning-figurine loop -> scrolling sections. All text comes from js/details.js (from invitation_details.json).
+ * Flow: glitter card (swipe the glitter away or tap) -> the closed velvet (a Blender still) parts in two halves ->
+ * names written over the realistic couple on the stage (a Blender still with drifting dust) -> scrolling sections
+ * with a live countdown. All text comes from js/details.js (from invitation_details.json).
  */
 (() => {
   "use strict";
@@ -161,79 +162,24 @@
     }
   }
 
-  // ------------------------------------------------------------------ microphone (blow detection)
-  async function openMic() {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("no mic api");
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-    const AC = window.AudioContext || window.webkitAudioContext;
-    const ac = new AC();
-    await ac.resume();
-    const an = ac.createAnalyser();
-    an.fftSize = 1024;
-    an.smoothingTimeConstant = 0.2;
-    ac.createMediaStreamSource(stream).connect(an);
-    const bins = new Float32Array(an.frequencyBinCount);
-    const hz = ac.sampleRate / an.fftSize;
-    const lo = Math.max(1, Math.round(40 / hz)), hi = Math.round(600 / hz);
-    const t0 = performance.now();
-    let floor = -120;
-    return {
-      // 0..1: how hard the guest is blowing (low-frequency rumble above the room's noise floor)
-      level() {
-        an.getFloatFrequencyData(bins);
-        let s = 0;
-        for (let i = lo; i <= hi; i++) s += Math.pow(10, bins[i] / 10);
-        const db = 10 * Math.log10(s / (hi - lo + 1) + 1e-12);
-        if (performance.now() - t0 < 700) { floor = Math.max(floor, db); return 0; }   // calibrate
-        return Math.max(0, Math.min(1, (db - floor - 10) / 22));
-      },
-      stop() { stream.getTracks().forEach((t) => t.stop()); ac.close(); },
-    };
-  }
-
   // ------------------------------------------------------------------ intro sequence
   const body = document.body;
   const glitterEl = $("#glitter");
   const G = new Glitter($("#glitterCanvas"));
-  const vCurtain = $("#vCurtain"), vLoop = $("#vLoop");
+  const stage = $("#stage");
   const names = $("#names");
-  let mic = null, started = false, opened = false, lastT = performance.now();
+  let opened = false, lastT = performance.now();
   body.classList.add("locked");
 
   function frame(now) {
     const dt = Math.min(0.05, (now - lastT) / 1000);
     lastT = now;
-    if (mic && !G.finishing) {
-      const lv = mic.level();
-      $("#gMeter").style.width = `${Math.round(Math.max(G.progress, lv * 0.4) * 100)}%`;
-      if (lv > 0.05) G.blow(lv, dt);
-    }
     if (!G.done || G.finishT < 3) G.step(dt);
     if (!G.done) requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
 
-  async function start() {
-    if (started) return;
-    started = true;
-    $("#gStart").hidden = true;
-    // muted inline videos may autoplay, but warming them up inside the tap helps iOS
-    [vCurtain, vLoop].forEach((v) => v.load());
-    try {
-      mic = await openMic();
-      $("#gBlow").textContent = "Now blow gently";
-      $("#gSub").textContent = "on the glitter, like a birthday candle";
-    } catch (e) {
-      $("#gBlow").textContent = "Swipe the glitter away";
-      $("#gSub").textContent = "or tap anywhere";
-      glitterEl.dataset.tapToOpen = "1";
-    }
-    setTimeout(() => { if (!G.finishing) $("#gSkip").hidden = false; }, 6000);
-  }
-
-  $("#gStart").addEventListener("click", (e) => { e.stopPropagation(); start(); });
-  $("#gSkip").addEventListener("click", (e) => { e.stopPropagation(); G.finish(); });
+  // swipe the glitter away; a tap opens straight away
   let lastPt = null, downAt = 0;
   glitterEl.addEventListener("pointerdown", (e) => { lastPt = { x: e.offsetX, y: e.offsetY }; downAt = performance.now(); });
   glitterEl.addEventListener("pointermove", (e) => {
@@ -245,33 +191,62 @@
   glitterEl.addEventListener("pointerup", () => {
     const tap = performance.now() - downAt < 250;
     lastPt = null;
-    if (!tap) return;
-    if (!started) start();
-    else if (glitterEl.dataset.tapToOpen) G.finish();
+    if (tap) G.finish();
   });
 
   G.onfinish = () => {
     glitterEl.classList.add("fly");
-    setTimeout(openCurtains, reduced ? 0 : 1100);   // the closed curtains appear under the glitter, then part
+    setTimeout(openCurtains, reduced ? 0 : 900);   // the closed velvet shows under the glitter, then parts
   };
   G.ondone = () => {
     glitterEl.classList.add("gone");
-    if (mic) { mic.stop(); mic = null; }
     setTimeout(() => { glitterEl.hidden = true; }, 1300);
   };
 
   function openCurtains() {
     if (opened) return;
     opened = true;
+    stage.classList.add("opened");
     names.classList.add("play");
-    const toLoop = () => {
-      vLoop.currentTime = 0;
-      vLoop.play().catch(() => {});
-      vLoop.classList.add("show");
+    startDust();
+    setTimeout(() => { body.classList.remove("locked"); $("#scrollHint").classList.add("on"); }, reduced ? 500 : 9800);
+  }
+
+  // dust drifting up through the beam over the rendered stage
+  function startDust() {
+    if (reduced) return;
+    const c = $("#dust"), ctx = c.getContext("2d");
+    let w = 0, h = 0;
+    const size = () => {
+      const r = c.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+      w = r.width; h = r.height;
+      c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
-    vCurtain.addEventListener("ended", toLoop, { once: true });
-    vCurtain.play().catch(toLoop);                // if the video can't play, go straight to the loop poster
-    setTimeout(() => { body.classList.remove("locked"); $("#scrollHint").classList.add("on"); }, reduced ? 500 : 10500);
+    size();
+    addEventListener("resize", size);
+    const spawn = (anywhere) => ({ x: w * (0.18 + Math.random() * 0.7),
+      y: anywhere ? h * (0.45 + Math.random() * 0.5) : h * (0.9 + Math.random() * 0.1),
+      vx: (Math.random() - 0.5) * 6, vy: -(5 + Math.random() * 14), s: 0.6 + Math.random() * 1.5,
+      ph: Math.random() * 6.283, sp: 1 + Math.random() * 3, age: 0 });
+    const motes = Array.from({ length: 70 }, () => spawn(true));
+    let t0 = performance.now();
+    (function step(now) {
+      const dt = Math.min(0.05, (now - t0) / 1000);
+      t0 = now;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "#ffd9a6";
+      for (const m of motes) {
+        m.x += m.vx * dt; m.y += m.vy * dt; m.age += dt;
+        const fadeTop = Math.max(0, Math.min(1, (m.y / h - 0.32) / 0.2));
+        ctx.globalAlpha = (0.3 + 0.7 * Math.pow(Math.max(0, Math.sin(now / 1000 * m.sp + m.ph)), 4)) *
+          Math.min(1, m.age / 1.5) * fadeTop;
+        ctx.beginPath(); ctx.arc(m.x, m.y, m.s, 0, 6.283); ctx.fill();
+        if (m.y < h * 0.3 || m.x < 0 || m.x > w) Object.assign(m, spawn(false));
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(step);
+    })(t0);
   }
   $("#scrollHint").addEventListener("click", () => $("#letter").scrollIntoView({ behavior: "smooth" }));
   $("#replay").addEventListener("click", () => { scrollTo(0, 0); location.reload(); });
@@ -334,6 +309,34 @@
     $("#pearls").innerHTML = '<defs><radialGradient id="pg" cx="35%" cy="30%"><stop offset="0" stop-color="#fffaf0"/><stop offset=".55" stop-color="#f1e2c4"/><stop offset="1" stop-color="#a88a5a"/></radialGradient></defs>' + svg;
   })();
 
+  // ------------------------------------------------------------------ countdown to the muhurta
+  (() => {
+    const el = $("#countdown");
+    const end = new Date(D.countdown_to).getTime();
+    const units = { d: $('[data-u="d"]', el), h: $('[data-u="h"]', el), m: $('[data-u="m"]', el), s: $('[data-u="s"]', el) };
+    const pad = (n, k = 2) => String(n).padStart(k, "0");
+    function tick() {
+      const ms = end - Date.now();
+      if (!(ms > 0)) {
+        el.classList.add("done");
+        $(".cd-title", el).textContent = D.countdown_done;
+        return;
+      }
+      const v = { d: pad(Math.floor(ms / 864e5), 2), h: pad(Math.floor(ms / 36e5) % 24), m: pad(Math.floor(ms / 6e4) % 60),
+        s: pad(Math.floor(ms / 1e3) % 60) };
+      for (const k in v) {
+        if (units[k].textContent === v[k]) continue;
+        units[k].textContent = v[k];
+        const flip = units[k].parentNode;    // .cd-flip
+        flip.classList.remove("tick");
+        void flip.offsetWidth;               // restart the flip
+        flip.classList.add("tick");
+      }
+      setTimeout(tick, 1000 - (Date.now() % 1000) + 5);
+    }
+    tick();
+  })();
+
   // ------------------------------------------------------------------ schedule
   $("#days").innerHTML = D.days.map((d) => `
     <div class="day reveal">
@@ -378,13 +381,47 @@
   }, { rootMargin: "400px" });
   mapIo.observe($("#venue"));
 
-  // the varmala in the hall plays once when "Where" comes into view, stays on the garlanded couple, replays next time
-  const venueVideo = $("#venueVideo");
-  new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      if (e.isIntersecting) { venueVideo.currentTime = 0; venueVideo.play().catch(() => {}); }
+  // petals drifting down over the rendered hall, only while it is on screen
+  (() => {
+    const arch = $("#venueArch"), c = $("#petals"), ctx = c.getContext("2d");
+    if (reduced) return;
+    let w = 0, h = 0, run = false;
+    const size = () => {
+      const r = c.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+      w = r.width; h = r.height;
+      c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    const colors = ["#f2a33a", "#e8762c", "#c2263c", "#f6e7d8", "#d94a5c"];
+    const spawn = (anywhere) => ({ x: Math.random() * w, y: anywhere ? Math.random() * h : -10,
+      r: 2.5 + Math.random() * 3.5, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 2.5,
+      vy: 14 + Math.random() * 22, sw: 6 + Math.random() * 12, ph: Math.random() * 6.28,
+      c: colors[(Math.random() * colors.length) | 0] });
+    let petals = [], t0 = 0;
+    function step(now) {
+      if (!run) return;
+      const dt = Math.min(0.05, (now - t0) / 1000);
+      t0 = now;
+      ctx.clearRect(0, 0, w, h);
+      for (const p of petals) {
+        p.y += p.vy * dt; p.rot += p.vr * dt; p.ph += dt * 1.6;
+        const x = p.x + Math.sin(p.ph) * p.sw;
+        ctx.save(); ctx.translate(x, p.y); ctx.rotate(p.rot); ctx.globalAlpha = 0.9; ctx.fillStyle = p.c;
+        ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * 0.55, 0, 0, 6.283); ctx.fill(); ctx.restore();
+        if (p.y > h + 10) Object.assign(p, spawn(false));
+      }
+      requestAnimationFrame(step);
     }
-  }, { threshold: 0.6 }).observe(venueVideo);
+    new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting && !run) {
+          size();
+          if (!petals.length) petals = Array.from({ length: 28 }, () => spawn(true));
+          run = true; t0 = performance.now(); requestAnimationFrame(step);
+        } else if (!e.isIntersecting) run = false;
+      }
+    }, { threshold: 0.2 }).observe(arch);
+  })();
 
   // sticky reply button: visible between the intro and the reply section
   const sticky = $("#sticky");
@@ -434,7 +471,7 @@
 
   // ------------------------------------------------------------------ share + RSVP
   async function share() {
-    const text = `You're invited to the wedding of ${D.groom} & ${D.bride} ✨ Blow on the glitter to open:`;
+    const text = `You're invited to the wedding of ${D.groom} & ${D.bride} ✨ Swipe the glitter to open:`;
     if (navigator.share) {
       try { await navigator.share({ title: document.title, text, url: location.href }); return; } catch (e) { return; }
     }
