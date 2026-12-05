@@ -168,6 +168,7 @@
   const G = new Glitter($("#glitterCanvas"));
   const stage = $("#stage");
   const names = $("#names");
+  const music = window.WeddingMusic || { start() {}, showButton() {} };   // js/music.js: the couple's song
   let opened = false, lastT = performance.now();
   body.classList.add("locked");
 
@@ -179,9 +180,10 @@
   }
   requestAnimationFrame(frame);
 
-  // swipe the glitter away; a tap opens straight away
+  // swipe the glitter away; a tap opens straight away. The song starts softly with that first touch (browsers allow
+  // sound only inside a tap: pointerdown counts for a mouse, pointerup for a finger, so both try).
   let lastPt = null, downAt = 0;
-  glitterEl.addEventListener("pointerdown", (e) => { lastPt = { x: e.offsetX, y: e.offsetY }; downAt = performance.now(); });
+  glitterEl.addEventListener("pointerdown", (e) => { music.start(); lastPt = { x: e.offsetX, y: e.offsetY }; downAt = performance.now(); });
   glitterEl.addEventListener("pointermove", (e) => {
     if (!lastPt) return;
     const dx = e.offsetX - lastPt.x, dy = e.offsetY - lastPt.y;
@@ -189,6 +191,7 @@
     lastPt = { x: e.offsetX, y: e.offsetY };
   });
   glitterEl.addEventListener("pointerup", () => {
+    music.start();
     const tap = performance.now() - downAt < 250;
     lastPt = null;
     if (tap) G.finish();
@@ -207,17 +210,26 @@
   const dance = $("#stOpen");
   const LOOP_FROM = 4.0;
   dance.addEventListener("ended", () => { dance.currentTime = LOOP_FROM; dance.play().catch(() => {}); });
+  // The names are written on the waltz's bar lines (every 1.5 s of video time: 1.0, 2.5, 4.0 ... s, see style.css),
+  // so they wait for the video to really play; on slow data they start after 2 s anyway, over the poster.
+  function writeNames() {
+    if (names.classList.contains("play")) return;
+    names.classList.add("play");
+    setTimeout(() => { body.classList.remove("locked"); $("#scrollHint").classList.add("on"); }, reduced ? 500 : 9000);
+  }
   function openCurtains() {
     if (opened) return;
     opened = true;
+    dance.addEventListener("playing", writeNames, { once: true });
     dance.play().catch(() => {});
+    setTimeout(writeNames, 2000);
     stage.classList.add("opened");
-    names.classList.add("play");
+    music.showButton();
     startDust();
-    setTimeout(() => { body.classList.remove("locked"); $("#scrollHint").classList.add("on"); }, reduced ? 500 : 9800);
   }
 
-  // dust drifting up through the beam over the rendered stage
+  // dust drifting up through the light, in two bands beside the couple (they dance in the middle 25-78 % of the
+  // width), so nothing is ever drawn across them
   function startDust() {
     if (reduced) return;
     const c = $("#dust"), ctx = c.getContext("2d");
@@ -230,9 +242,10 @@
     };
     size();
     addEventListener("resize", size);
-    const spawn = (anywhere) => ({ x: w * (0.18 + Math.random() * 0.7),
-      y: anywhere ? h * (0.45 + Math.random() * 0.5) : h * (0.9 + Math.random() * 0.1),
-      vx: (Math.random() - 0.5) * 6, vy: -(5 + Math.random() * 14), s: 0.6 + Math.random() * 1.5,
+    const side = () => (Math.random() < 0.5 ? 0.04 + Math.random() * 0.15 : 0.81 + Math.random() * 0.15);
+    const spawn = (anywhere) => ({ x: w * side(),
+      y: anywhere ? h * (0.3 + Math.random() * 0.65) : h * (0.92 + Math.random() * 0.08),
+      vx: (Math.random() - 0.5) * 3, vy: -(5 + Math.random() * 14), s: 0.6 + Math.random() * 1.5,
       ph: Math.random() * 6.283, sp: 1 + Math.random() * 3, age: 0 });
     const motes = Array.from({ length: 70 }, () => spawn(true));
     let t0 = performance.now();
@@ -243,11 +256,11 @@
       ctx.fillStyle = "#ffd9a6";
       for (const m of motes) {
         m.x += m.vx * dt; m.y += m.vy * dt; m.age += dt;
-        const fadeTop = Math.max(0, Math.min(1, (m.y / h - 0.32) / 0.2));
+        const fadeTop = Math.max(0, Math.min(1, (m.y / h - 0.1) / 0.2));
         ctx.globalAlpha = (0.3 + 0.7 * Math.pow(Math.max(0, Math.sin(now / 1000 * m.sp + m.ph)), 4)) *
           Math.min(1, m.age / 1.5) * fadeTop;
         ctx.beginPath(); ctx.arc(m.x, m.y, m.s, 0, 6.283); ctx.fill();
-        if (m.y < h * 0.3 || m.x < 0 || m.x > w) Object.assign(m, spawn(false));
+        if (m.y < h * 0.08 || m.x < 0 || m.x > w || (m.x > w * 0.22 && m.x < w * 0.78)) Object.assign(m, spawn(false));
       }
       ctx.globalAlpha = 1;
       requestAnimationFrame(step);
@@ -386,16 +399,18 @@
   }, { rootMargin: "400px" });
   mapIo.observe($("#venue"));
 
-  // petals drifting down over the rendered hall, only while it is on screen
+  // petals drifting down beside and behind the arch (the canvas spans the arch's height, under it), only while on screen
   (() => {
     const arch = $("#venueArch"), c = $("#petals"), ctx = c.getContext("2d");
-    const vm = $("#varmala");                // the varmala plays once when the hall comes into view, then rests
+    const vm = $("#varmala");                // the varmala starts when the hall comes into view and loops (its end dissolves into its start)
     new IntersectionObserver((es, ob) => {
       if (es.some((e) => e.isIntersecting)) { vm.play().catch(() => {}); ob.disconnect(); }
     }, { threshold: 0.5 }).observe(arch);
     if (reduced) return;
     let w = 0, h = 0, run = false;
     const size = () => {
+      c.style.top = Math.max(0, arch.offsetTop - 40) + "px";
+      c.style.height = arch.offsetHeight + 80 + "px";
       const r = c.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
       w = r.width; h = r.height;
       c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);

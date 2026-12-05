@@ -37,25 +37,32 @@ a { color: inherit; }
          text-shadow: 0 0 1.2cqh rgba(0, 0, 0, .55); }
 .names > *, .names h1 > span { position: absolute; left: 0; right: 0; transform: translateY(-50%); opacity: 0; }
 .names h1 { position: static; transform: none; opacity: 1; }
-.names .blessing { top: 8.3%; font: 3.1cqh/1 var(--deva); color: #f0c66e; }
-.names .headline { top: 13.6%; font-style: italic; font-size: 2.45cqh; }
-.names .groom { top: 20.6%; font-size: 8.6cqh; color: #f6dc9e; }
-.names .amp { top: 26.9%; font-size: 5.2cqh; color: var(--gold-l); }
-.names .bride { top: 32.8%; font-size: 8.6cqh; color: #f6dc9e; }
-.names .invite { top: 39.4%; font-style: italic; font-size: 2.3cqh; }
-.names .date { top: 43.3%; font-size: 2.85cqh; font-weight: 600; letter-spacing: .25em; color: var(--gold-l); }
-.names .venue { top: 46.9%; font-style: italic; font-size: 2.1cqh; }
-.names.play .blessing { animation: fadeUp 1s 1.5s forwards; }
-.names.play .headline { animation: fadeUp 1s 2.4s forwards; }
-.names.play .amp { animation: fadeUp .8s 5s forwards; }
-.names.play .invite { animation: fadeUp 1s 7.7s forwards; }
+/* 2026-12-05 (Motion pass): the block sits higher so its last line ends ~5 % above the couple's heads and the
+   twirl's raised hands (heads at ~50 % of the height); it is written on the dance's bar lines, which fall every
+   1.5 s of video time (1.0, 2.5, 4.0, 5.5, 7.0, 8.5 s): app.js starts .play when the video starts playing. */
+.names .blessing { top: 7%; font: 3.1cqh/1 var(--deva); color: #f0c66e; }
+.names .headline { top: 11.8%; font-style: italic; font-size: 2.45cqh; }
+.names .groom { top: 18.4%; font-size: 8.6cqh; color: #f6dc9e; }
+.names .amp { top: 24.3%; font-size: 5.2cqh; color: var(--gold-l); }
+.names .bride { top: 30%; font-size: 8.6cqh; color: #f6dc9e; }
+.names .invite { top: 36.4%; font-style: italic; font-size: 2.3cqh; }
+.names .date { top: 40.2%; font-size: 2.85cqh; font-weight: 600; letter-spacing: .25em; color: var(--gold-l); }
+.names .venue { top: 43.7%; font-style: italic; font-size: 2.1cqh; }
+.names.play .blessing { animation: fadeUp 1s 1s forwards; }
+.names.play .headline { animation: fadeUp 1s 1.8s forwards; }
+.names.play .amp { animation: fadeUp .8s 4.6s forwards; }
+.names.play .invite { animation: fadeUp 1s 7s forwards; }
 .names.play .date { animation: fadeUp 1s 8.5s forwards; }
-.names.play .venue { animation: fadeUp 1s 9.3s forwards; }
+.names.play .venue { animation: fadeUp 1s 9.2s forwards; }
 .names .groom, .names .bride { opacity: 1; -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
   mask-image: linear-gradient(90deg, #000 45%, transparent 55%); -webkit-mask-size: 240% 100%; mask-size: 240% 100%;
   -webkit-mask-position: 100% 0; mask-position: 100% 0; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
-.names.play .groom { animation: write 1.9s 3.5s ease-in-out forwards; }
-.names.play .bride { animation: write 1.9s 5.6s ease-in-out forwards; }
+.names.play .groom { animation: write 1.9s 2.5s ease-in-out forwards; }
+.names.play .bride { animation: write 1.9s 5.5s ease-in-out forwards; }
+/* a soft dark band behind the names, fading to nothing above the couple: the words read without anything drawn on them */
+.stage .name-veil { position: absolute; left: 0; right: 0; top: 0; height: 48%; pointer-events: none; opacity: 0;
+  background: linear-gradient(rgba(18, 1, 3, .6), rgba(18, 1, 3, .36) 62%, transparent); transition: opacity 2.5s 1s; }
+.stage.opened .name-veil { opacity: 1; }
 @keyframes write { to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(-30%); } to { opacity: 1; transform: translateY(-50%); } }
 .scroll-hint { position: absolute; left: 50%; bottom: 3.5%; transform: translateX(-50%); background: none; border: 0;
@@ -284,6 +291,9 @@ dialog .link { display: block; margin: 12px auto 0; color: var(--ink); }
   box-shadow: 0 0 10px #f6d28c; animation: swipeHint 1.8s ease-in-out infinite; }
 @keyframes swipeHint { from { top: 100%; opacity: 0; } 20% { opacity: 1; } to { top: -10%; opacity: 0; } }
 .glitter.fly .g-swipe { opacity: 0; }
+/* asks for sound before the song starts (a page can't raise the phone's volume) */
+.g-sound { margin-top: 2.4cqh; font-style: italic; font-size: 1.9cqh; letter-spacing: .02em; color: #f2d6b8; opacity: .9;
+  text-shadow: 0 0 1.5cqh #120103, 0 0 .8cqh #120103; }
 
 /* countdown: gold Cormorant numerals in small velvet frames, Great Vibes labels */
 .countdown { margin: 28px auto 8px; text-align: center; }
@@ -305,7 +315,19 @@ dialog .link { display: block; margin: 12px auto 0; color: var(--ink); }
 .cd-sep { font-family: var(--serif); font-weight: 600; font-size: 28px; color: var(--gold-l); padding-top: 10px; opacity: .8; }
 .countdown.done .cd-row { display: none; }
 
-/* venue still with falling petals */
-#venueArch { position: relative; }
+/* venue video with petals falling beside and behind the arch (app.js sizes the canvas to the arch's height) */
+#venueArch { position: relative; z-index: 1; }
 #venueArch img, #venueArch video { filter: none; }
-#venueArch canvas.petals { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#venue canvas.petals { position: absolute; left: 0; top: 0; width: 100%; height: 0; pointer-events: none; z-index: 0; }
+
+/* the couple's song (js/music.js): a small gold button, top right of the invitation column */
+.sound { position: fixed; z-index: 12; top: max(12px, env(safe-area-inset-top)); right: calc((100vw - var(--col)) / 2 + 12px);
+  width: 42px; height: 42px; padding: 10px; border-radius: 50%; border: 1px solid rgba(240, 198, 110, .7);
+  background: rgba(28, 2, 5, .55); color: var(--gold-l); box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+  opacity: 0; pointer-events: none; transition: opacity .8s; -webkit-tap-highlight-color: transparent; }
+.sound.on { opacity: 1; pointer-events: auto; }
+.sound svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.sound .note { fill: currentColor; transition: opacity .3s; }
+.sound .slash { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; opacity: 0; transition: opacity .3s; }
+.sound.off .note { opacity: .5; }
+.sound.off .slash { opacity: 1; }

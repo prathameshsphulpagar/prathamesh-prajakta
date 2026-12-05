@@ -7,6 +7,7 @@ window.INVITE = {
  "intro_blow": "Swipe the glitter away",
  "intro_blow_sub": "or tap anywhere to open",
  "intro_tap": "Swipe to open",
+ "intro_sound": "♪ Turn your volume up: our song plays as it opens",
  "headline": "Together with their families",
  "invite_line": "invite you to celebrate their wedding",
  "date_short": "10 · 02 · 2027",

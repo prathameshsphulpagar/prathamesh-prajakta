@@ -10,7 +10,7 @@
   <meta property="og:title" content="Prathamesh &amp; Prajakta · Wedding Invitation">
   <meta property="og:description" content="An invitation is hiding under the glitter ✨">
   <meta property="og:url" content="https://prathameshsphulpagar.github.io/prathamesh-prajakta/">
-  <meta property="og:image" content="https://prathameshsphulpagar.github.io/prathamesh-prajakta/assets/img/stage_open.jpg">
+  <meta property="og:image" content="https://prathameshsphulpagar.github.io/prathamesh-prajakta/assets/img/share.jpg">
   <link rel="preload" href="assets/fonts/GreatVibes-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -25,6 +25,8 @@
           <source src="assets/video/dance.mp4" type="video/mp4">
         </video>
         <canvas class="dust" id="dust" aria-hidden="true"></canvas>
+        <!-- a soft dark band behind the names, fading out above the couple's heads -->
+        <div class="name-veil" aria-hidden="true"></div>
         <div class="curtain-half left" aria-hidden="true"></div>
         <div class="curtain-half right" aria-hidden="true"></div>
         <div class="names" id="names" aria-live="polite">
@@ -48,6 +50,8 @@
             <p class="g-blow script" id="gBlow" data-k="intro_blow"></p>
             <p class="g-sub" id="gSub" data-k="intro_blow_sub"></p>
             <div class="g-swipe" aria-hidden="true"><i></i></div>
+            <!-- a page can't raise the phone's volume, so it asks before the song starts -->
+            <p class="g-sound" data-k="intro_sound"></p>
           </div>
         </div>
       </div>
@@ -135,7 +139,9 @@
     <!-- ============ 5. where ============ -->
     <section id="venue" class="sec wine" aria-label="Venue">
       <h2 class="title script reveal">Where</h2>
-      <div class="arch reveal" id="venueArch"><video id="varmala" muted playsinline preload="metadata" poster="assets/img/venue_real.jpg" aria-label="The bride and groom exchange garlands on the mandap"><source src="assets/video/varmala.mp4" type="video/mp4"></video><canvas class="petals" id="petals" aria-hidden="true"></canvas></div>
+      <!-- petals fall beside and behind the arch, never across the couple -->
+      <canvas class="petals" id="petals" aria-hidden="true"></canvas>
+      <div class="arch reveal" id="venueArch"><video id="varmala" muted loop playsinline preload="metadata" poster="assets/img/venue_real.jpg" aria-label="The bride and groom exchange garlands on the mandap"><source src="assets/video/varmala.mp4" type="video/mp4"></video></div>
       <h3 class="venue-name reveal" data-k="venue.name"></h3>
       <p class="venue-addr reveal" data-k="venue.address"></p>
       <div class="btn-row reveal"><a class="pill gold" id="directions" target="_blank" rel="noopener">Get directions</a></div>
@@ -170,6 +176,9 @@
   </main>
 
   <a class="sticky pill gold" id="sticky" href="#rsvp">Reply to the invitation</a>
+  <button class="sound" id="sound" type="button" aria-pressed="false" aria-label="Turn the music on">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="note" d="M9 18.5a2.5 2.5 0 1 1-2.5-2.5c.6 0 1.1.2 1.5.4V5l10-2v12.5a2.5 2.5 0 1 1-2.5-2.5c.6 0 1.1.2 1.5.4V6.4l-8 1.6z"/><path class="slash" d="M4 4l16 16"/></svg>
+  </button>
 
   <dialog id="calDialog">
     <form method="dialog">
@@ -181,6 +190,7 @@
   <div class="toast" id="toast" role="status"></div>
 
   <script src="js/details.js"></script>
+  <script src="js/music.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
