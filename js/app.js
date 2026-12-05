@@ -431,11 +431,11 @@
     const arch = $("#venueArch"), frame = $("#venueFrame"), c = $("#petals"), ctx = c.getContext("2d");
     const vm = $("#varmala");                // the varmala starts when the hall comes into view, then loops:
     const vmFade = arch.querySelector(".vm-fade");
-    // it ends on the garlanded couple: hold that last frame 1 s, dissolve to the opening frame, play again
+    // it ends on the garlanded couple: hold that last frame 0.5 s, dissolve to the opening frame, play again
     vm.addEventListener("ended", () => setTimeout(() => {
       vmFade.classList.add("on");
       setTimeout(() => { vm.currentTime = 0; vm.play().catch(() => {}); }, 750);
-    }, 1000));
+    }, 500));
     vm.addEventListener("playing", () => vmFade.classList.remove("on"));
     new IntersectionObserver((es, ob) => {
       if (es.some((e) => e.isIntersecting)) { vm.play().catch(() => {}); ob.disconnect(); }
