@@ -220,8 +220,19 @@
   function writeNames() {
     if (names.classList.contains("play")) return;
     names.classList.add("play");
-    setTimeout(() => { body.classList.remove("locked"); $("#scrollHint").classList.add("on"); nudge(0); }, reduced ? 500 : 9000);
+    setTimeout(unlock, reduced ? 500 : 18000);   // on slow data the video may never end: 18 s after the names start
   }
+  // The guest may scroll on once the dance has played through (16 s): the "Scroll" hint appears and the page starts
+  // bouncing at that moment (asked 2026-12-06: "it should apear when dance vedio complete and page start bouncing").
+  let unlocked = false;
+  function unlock() {
+    if (unlocked) return;
+    unlocked = true;
+    body.classList.remove("locked");
+    $("#scrollHint").classList.add("on");
+    nudge(0);
+  }
+  dance.addEventListener("ended", unlock, { once: true });
   // When the opening is over, the whole page hops up and settles, so the next card peeks in from below: there is
   // more, scroll. Again every 6 s, three times at most, until the guest scrolls.
   const app = $("#app");

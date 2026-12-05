@@ -47,13 +47,11 @@ a { color: inherit; }
 .names .bride { top: 30%; font-size: 8.6cqh; color: #f6dc9e; }
 .names .invite { top: 36.4%; font-style: italic; font-size: 2.3cqh; }
 .names .date { top: 40.2%; font-size: 2.85cqh; font-weight: 600; letter-spacing: .25em; color: var(--gold-l); }
-.names .venue { top: 43.7%; font-style: italic; font-size: 2.1cqh; }
 .names.play .blessing { animation: fadeUp 1s 1s forwards; }
 .names.play .headline { animation: fadeUp 1s 1.8s forwards; }
 .names.play .amp { animation: fadeUp .8s 4.6s forwards; }
 .names.play .invite { animation: fadeUp 1s 7s forwards; }
 .names.play .date { animation: fadeUp 1s 8.5s forwards; }
-.names.play .venue { animation: fadeUp 1s 9.2s forwards; }
 .names .groom, .names .bride { opacity: 1; -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
   mask-image: linear-gradient(90deg, #000 45%, transparent 55%); -webkit-mask-size: 240% 100%; mask-size: 240% 100%;
   -webkit-mask-position: 100% 0; mask-position: 100% 0; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
@@ -65,13 +63,18 @@ a { color: inherit; }
 .stage.opened .name-veil { opacity: 1; }
 @keyframes write { to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(-30%); } to { opacity: 1; transform: translateY(-50%); } }
-.scroll-hint { position: absolute; left: 50%; bottom: 3.5%; transform: translateX(-50%); background: none; border: 0;
-  color: var(--gold-l); font-size: 1.9cqh; letter-spacing: .3em; text-transform: uppercase; opacity: 0;
-  transition: opacity 1s; display: grid; justify-items: center; gap: .6cqh; pointer-events: none; }
-.scroll-hint i { width: 1.4cqh; height: 1.4cqh; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(45deg);
-  animation: bob 1.6s infinite; }
-.scroll-hint.on { opacity: 1; pointer-events: auto; }
-@keyframes bob { 50% { transform: translateY(1.4cqh) rotate(45deg); } }
+/* "Scroll": a small dark, gold-edged pill so it reads over the bright dance floor, with a bouncing arrow */
+.scroll-hint { position: absolute; left: 50%; bottom: max(4%, calc(env(safe-area-inset-bottom) + 10px)); transform: translateX(-50%);
+  background: rgba(22, 2, 5, .6); border: 1px solid rgba(240, 198, 110, .7); border-radius: 999px; padding: .6cqh 1.7cqh .7cqh;
+  box-shadow: 0 0 1.4cqh rgba(240, 198, 110, .25), 0 4px 12px rgba(0, 0, 0, .4); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  color: var(--gold-l); font-size: 1.45cqh; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; opacity: 0;
+  transition: opacity 1s; display: grid; justify-items: center; gap: .25cqh; pointer-events: none; }
+.scroll-hint span { padding-left: .28em; }
+.scroll-hint i { width: 1.05cqh; height: 1.05cqh; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(45deg);
+  animation: bob 1.4s ease-in-out infinite; }
+.scroll-hint.on { opacity: 1; pointer-events: auto; animation: hintGlow 2.4s ease-in-out infinite; }
+@keyframes hintGlow { 50% { box-shadow: 0 0 2.2cqh rgba(240, 198, 110, .5), 0 4px 12px rgba(0, 0, 0, .4); } }
+@keyframes bob { 50% { transform: translateY(.8cqh) rotate(45deg); } }
 /* after the opening the page hops up and settles, so the next card peeks in from below (app.js nudge) */
 #app.nudge { animation: nudge 1.6s cubic-bezier(.3, .7, .4, 1); }
 @keyframes nudge { 0%, 44%, 80%, 100% { transform: none; } 22% { transform: translateY(-9svh); } 62% { transform: translateY(-3.5svh); } }
@@ -83,7 +86,6 @@ a { color: inherit; }
 .g-top, .g-bottom { position: absolute; left: 0; right: 0; text-align: center; transition: opacity .6s; pointer-events: none; }
 .g-top { top: 9.5%; }
 .g-hint { font-style: italic; font-size: 2.15cqh; color: #f2d6b8; text-shadow: 0 0 2cqh #120103, 0 0 1cqh #120103; }
-.g-mono { margin-top: 1.4cqh; font-size: 1.9cqh; letter-spacing: .35em; color: #f6d28c; text-shadow: 0 0 1.5cqh #120103; }
 .g-bottom { top: 69%; }
 .g-blow { font-size: 6cqh; color: #f6d28c; line-height: 1.1; text-shadow: 0 0 2.5cqh #120103, 0 0 1cqh #120103; }
 .g-sub { font-style: italic; font-size: 2.1cqh; color: #f2d6b8; text-shadow: 0 0 1.5cqh #120103; }
@@ -180,8 +182,6 @@ a { color: inherit; }
 .grid .d path { fill: none; stroke: #b0182a; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 140; stroke-dashoffset: 140;
   transition: stroke-dashoffset .9s ease-in-out; }
 .grid .d.draw path { stroke-dashoffset: 0; }
-.date-line { margin-top: 26px; font-size: 24px; font-weight: 600; color: var(--gold-l); }
-.date-line2 { font-style: italic; font-size: 18px; opacity: .9; }
 
 /* ---------------------------------------------------------------- 4. timeline */
 #schedule { padding-top: 11vh; }
@@ -214,7 +214,7 @@ a { color: inherit; }
 .map-card { width: 100%; max-width: 380px; height: 210px; margin: 24px auto 0; border-radius: 10px; overflow: hidden;
   border: 2px solid rgba(201, 161, 90, .6); background: #e9d6b4; }
 .map-card iframe { width: 100%; height: 100%; border: 0; filter: sepia(.5) saturate(.85) contrast(.95) brightness(.95); }
-.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 20px; text-align: left; }
+.two-col { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 20px; text-align: center; }
 .two-col h4, .dress-rows h4 { font-size: 30px; color: var(--gold-l); line-height: 1.1; }
 .two-col p { font-size: 16px; }
 
