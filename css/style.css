@@ -85,7 +85,10 @@ a { color: inherit; }
 .glitter canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .g-top, .g-bottom { position: absolute; left: 0; right: 0; text-align: center; transition: opacity .6s; pointer-events: none; }
 .g-top { top: 9.5%; }
-.g-hint { font-style: italic; font-size: 2.15cqh; color: #f2d6b8; text-shadow: 0 0 2cqh #120103, 0 0 1cqh #120103; }
+/* readable on a phone over the sparkles: bigger, brighter, semibold, on a soft dark oval */
+.g-hint { display: inline-block; padding: 1.1cqh 3.2cqh; font-style: italic; font-weight: 600; font-size: 2.65cqh; letter-spacing: .01em;
+  color: #fbe6bf; background: radial-gradient(closest-side, rgba(18, 1, 3, .62), rgba(18, 1, 3, .38) 62%, transparent);
+  text-shadow: 0 0 1cqh #120103, 0 0 2.2cqh #120103, 0 1px 2px rgba(0, 0, 0, .8); }
 .g-bottom { top: 69%; }
 .g-blow { font-size: 6cqh; color: #f6d28c; line-height: 1.1; text-shadow: 0 0 2.5cqh #120103, 0 0 1cqh #120103; }
 .g-sub { font-style: italic; font-size: 2.1cqh; color: #f2d6b8; text-shadow: 0 0 1.5cqh #120103; }
@@ -133,6 +136,11 @@ a { color: inherit; }
 /* second design (blender/make_envelope_v2.py): wine silk under floral lace, scalloped gold-thread edges, wax seal */
 .env-back { background-image: url("../assets/img/envelope_back_v2.png"); filter: drop-shadow(0 16px 26px rgba(0, 0, 0, .6)); }
 .env-front { background-image: url("../assets/img/envelope_front_v2.png"); filter: drop-shadow(0 -2px 6px rgba(0, 0, 0, .35)); }
+/* the heart seal laid over the drawn one (centre 50 % x 47.7 % of the front image), its heart beating softly */
+.env-seal { position: absolute; left: 50%; top: 47.7%; width: 14.2%; aspect-ratio: 1; transform: translate(-50%, -50%);
+  overflow: visible; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .45)); }
+.env-heart { transform-box: fill-box; transform-origin: center; animation: sealBeat 2.4s ease-in-out infinite; }
+@keyframes sealBeat { 0%, 60%, 100% { transform: scale(1); } 15% { transform: scale(1.08); } 30% { transform: scale(1); } 45% { transform: scale(1.05); } }
 .envelope .card { position: absolute; left: 6%; right: 6%; bottom: calc(var(--w) * .2); padding: 30px 22px calc(var(--w) * .42);
   border-radius: 3px; text-align: center; box-shadow: 0 6px 18px rgba(0, 0, 0, .45); border: 0;
   transform: translateY(calc((1 - var(--pull)) * var(--w) * .78)); will-change: transform; }
@@ -142,16 +150,43 @@ a { color: inherit; }
     radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, .7), transparent 60%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .42 0 0 0 0 .25 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
     linear-gradient(180deg, #fffaf0, #f6ecd6);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, .5), inset 0 0 40px rgba(170, 120, 50, .12); }
-.card.invite::before, .card.invite::after { content: ""; position: absolute; pointer-events: none; border-radius: 2px; }
-.card.invite::before { inset: 9px; border: 1px solid #c9a15a; }
-.card.invite::after { inset: 14px; border: 2px solid #c9a15a; opacity: .75; }
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .5), inset 0 0 40px rgba(170, 120, 50, .12), inset 0 0 0 1px rgba(201, 161, 90, .5); }
+/* the border (2026-12-06, the text untouched): a gilt rule, then a beaded zari band between two gold lines (drawn on
+   the paper layer, so they follow its curved edge), a lotus crest on top and ruby-set rosettes at the top corners */
+.inv-paper::before, .inv-paper::after { content: ""; position: absolute; pointer-events: none; border-radius: 2px; }
+.inv-paper::before { inset: 4px; border: 1.5px solid; border-image: linear-gradient(135deg, #f6dea0, #c9a15a 40%, #8a6024 70%, #e9c97e) 1; }
+.inv-paper::after { inset: 7px; padding: 8px; border: 1px solid #c9a15a; outline: 1px solid rgba(201, 161, 90, .85); outline-offset: -9px;
+  background: radial-gradient(circle, #b8862e 0 1.7px, transparent 2px) -7px -7px / 21px 21px,
+    radial-gradient(circle, #c9a15a 0 1.05px, transparent 1.35px) 0 0 / 7px 7px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; }
+.inv-crest { position: absolute; top: 3px; left: 50%; width: 72px; height: 24px; transform: translateX(-50%); z-index: 2;
+  pointer-events: none; background: radial-gradient(closest-side, #f4e4c2 72%, rgba(244, 228, 194, 0)); }
+.inv-gem { position: absolute; top: 11px; width: 12px; height: 12px; border-radius: 50%; z-index: 2; pointer-events: none;
+  background: radial-gradient(circle, #a8202a 0 26%, transparent 30%), radial-gradient(circle at 35% 30%, #fff1c1, #d4a24c 50%, #8a6024 85%);
+  box-shadow: 0 0 0 1px #8a6024, 0 1px 2px rgba(0, 0, 0, .35); }
+.inv-gem.tl { left: 11px; } .inv-gem.tr { right: 11px; }
+/* old-style curvy paper (2026-12-06: "make paper more curvy and bit old style"): the sheet is its own layer under
+   the text, cut with a soft deckle edge and softly rounded corners, aged parchment (warmer, darker toward the edges, a
+   few faint stains, a stronger grain, a slight bow; edges gently curved, sides bowed, top softly domed); the card
+   casts its shadow from that shape. Text untouched. */
+.card.invite { background: none; box-shadow: none; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .45)) drop-shadow(0 2px 3px rgba(0, 0, 0, .3)); }
+.inv-paper { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(130% 95% at 50% 42%, transparent 52%, rgba(122, 74, 24, .32) 100%),
+    radial-gradient(34% 16% at 20% 74%, rgba(150, 98, 38, .11), transparent 72%),
+    radial-gradient(26% 13% at 80% 28%, rgba(150, 98, 38, .09), transparent 72%),
+    radial-gradient(22% 10% at 64% 88%, rgba(150, 98, 38, .08), transparent 72%),
+    linear-gradient(90deg, rgba(108, 66, 22, .16), transparent 13%, rgba(255, 250, 235, .18) 50%, transparent 87%, rgba(108, 66, 22, .16)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .35 0 0 0 0 .16 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #f7e9cb 0%, #efdcb5 55%, #e6cf9f 100%);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M6.5 1L8.31 0.94L10.12 0.81L11.94 0.72L13.75 0.79L15.56 0.81L17.38 0.65L19.19 0.51L21 0.56L22.81 0.61L24.62 0.59L26.44 0.66L28.25 0.75L30.06 0.63L31.88 0.42L33.69 0.39L35.5 0.42L37.31 0.35L39.12 0.29L40.94 0.33L42.75 0.25L44.56 0.07L46.38 0.04L48.19 0.21L50 0.3L51.81 0.31L53.62 0.39L55.44 0.45L57.25 0.34L59.06 0.28L60.88 0.42L62.69 0.53L64.5 0.46L66.31 0.4L68.12 0.41L69.94 0.33L71.75 0.24L73.56 0.36L75.38 0.58L77.19 0.62L79 0.6L80.81 0.69L82.62 0.78L84.44 0.77L86.25 0.88L88.06 1.1L89.88 1.17L91.69 1.04L93.5 1Q99.36 0.3 97.86 3L97.92 3.98L98.04 4.96L98.14 5.94L98.18 6.92L98.15 7.9L98.12 8.88L98.14 9.85L98.25 10.83L98.39 11.81L98.47 12.79L98.44 13.77L98.28 14.75L98.08 15.73L97.94 16.71L97.94 17.69L98.09 18.67L98.3 19.65L98.5 20.62L98.62 21.6L98.68 22.58L98.73 23.56L98.85 24.54L99.02 25.52L99.21 26.5L99.32 27.48L99.31 28.46L99.18 29.44L99.04 30.42L98.98 31.4L99.06 32.38L99.25 33.35L99.45 34.33L99.58 35.31L99.6 36.29L99.53 37.27L99.44 38.25L99.4 39.23L99.41 40.21L99.42 41.19L99.36 42.17L99.2 43.15L98.98 44.12L98.8 45.1L98.74 46.08L98.83 47.06L99.03 48.04L99.23 49.02L99.34 50L99.33 50.98L99.26 51.96L99.2 52.94L99.2 53.92L99.27 54.9L99.35 55.88L99.36 56.85L99.29 57.83L99.18 58.81L99.13 59.79L99.19 60.77L99.38 61.75L99.6 62.73L99.76 63.71L99.79 64.69L99.66 65.67L99.46 66.65L99.28 67.62L99.17 68.6L99.13 69.58L99.08 70.56L98.97 71.54L98.8 72.52L98.61 73.5L98.5 74.48L98.51 75.46L98.63 76.44L98.76 77.42L98.81 78.4L98.72 79.38L98.52 80.35L98.3 81.33L98.15 82.31L98.11 83.29L98.16 84.27L98.22 85.25L98.23 86.23L98.19 87.21L98.15 88.19L98.17 89.17L98.3 90.15L98.48 91.12L98.63 92.1L98.65 93.08L98.51 94.06L98.27 95.04L98.02 96.02L97.86 97Q99.36 99.77 93.5 99.24L91.69 99.06L89.88 99.08L88.06 99.23L86.25 99.28L84.44 99.31L82.62 99.43L80.81 99.48L79 99.4L77.19 99.44L75.38 99.65L73.56 99.77L71.75 99.73L69.94 99.73L68.12 99.73L66.31 99.59L64.5 99.49L62.69 99.6L60.88 99.71L59.06 99.64L57.25 99.58L55.44 99.63L53.62 99.62L51.81 99.58L50 99.71L48.19 99.92L46.38 99.93L44.56 99.81L42.75 99.78L40.94 99.78L39.12 99.67L37.31 99.64L35.5 99.74L33.69 99.71L31.88 99.5L30.06 99.39L28.25 99.43L26.44 99.43L24.62 99.42L22.81 99.55L21 99.65L19.19 99.52L17.38 99.4L15.56 99.44L13.75 99.48L11.94 99.41L10.12 99.39L8.31 99.4L6.5 99.24Q0.69 99.77 2.28 97L2.42 96.02L2.53 95.04L2.51 94.06L2.34 93.08L2.08 92.1L1.8 91.12L1.61 90.15L1.51 89.17L1.47 88.19L1.41 87.21L1.3 86.23L1.16 85.25L1.05 84.27L1.06 83.29L1.18 82.31L1.35 81.33L1.47 80.35L1.46 79.38L1.32 78.4L1.13 77.42L0.97 76.44L0.93 75.46L0.99 74.48L1.1 73.5L1.18 72.52L1.19 71.54L1.15 70.56L1.13 69.58L1.19 68.6L1.31 67.62L1.43 66.65L1.45 65.67L1.32 64.69L1.07 63.71L0.79 62.73L0.58 61.75L0.5 60.77L0.53 59.79L0.6 58.81L0.62 57.83L0.57 56.85L0.48 55.88L0.43 54.9L0.46 53.92L0.55 52.94L0.63 51.96L0.63 50.98L0.52 50L0.33 49.02L0.18 48.04L0.15 47.06L0.27 46.08L0.5 45.1L0.73 44.12L0.89 43.15L0.95 42.17L0.96 41.19L0.99 40.21L1.07 39.23L1.18 38.25L1.26 37.27L1.23 36.29L1.09 35.31L0.91 34.33L0.77 33.35L0.76 32.38L0.88 31.4L1.07 30.42L1.22 29.44L1.26 28.46L1.19 27.48L1.08 26.5L1 25.52L0.99 24.54L1.04 23.56L1.06 22.58L1.02 21.6L0.91 20.62L0.81 19.65L0.8 18.67L0.95 17.69L1.22 16.71L1.53 15.73L1.76 14.75L1.87 13.77L1.86 12.79L1.83 11.81L1.84 10.83L1.93 9.85L2.05 8.88L2.15 7.9L2.16 6.92L2.11 5.94L2.07 4.96L2.12 3.98L2.28 3Q0.69 0.3 6.5 1 Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M6.5 1L8.31 0.94L10.12 0.81L11.94 0.72L13.75 0.79L15.56 0.81L17.38 0.65L19.19 0.51L21 0.56L22.81 0.61L24.62 0.59L26.44 0.66L28.25 0.75L30.06 0.63L31.88 0.42L33.69 0.39L35.5 0.42L37.31 0.35L39.12 0.29L40.94 0.33L42.75 0.25L44.56 0.07L46.38 0.04L48.19 0.21L50 0.3L51.81 0.31L53.62 0.39L55.44 0.45L57.25 0.34L59.06 0.28L60.88 0.42L62.69 0.53L64.5 0.46L66.31 0.4L68.12 0.41L69.94 0.33L71.75 0.24L73.56 0.36L75.38 0.58L77.19 0.62L79 0.6L80.81 0.69L82.62 0.78L84.44 0.77L86.25 0.88L88.06 1.1L89.88 1.17L91.69 1.04L93.5 1Q99.36 0.3 97.86 3L97.92 3.98L98.04 4.96L98.14 5.94L98.18 6.92L98.15 7.9L98.12 8.88L98.14 9.85L98.25 10.83L98.39 11.81L98.47 12.79L98.44 13.77L98.28 14.75L98.08 15.73L97.94 16.71L97.94 17.69L98.09 18.67L98.3 19.65L98.5 20.62L98.62 21.6L98.68 22.58L98.73 23.56L98.85 24.54L99.02 25.52L99.21 26.5L99.32 27.48L99.31 28.46L99.18 29.44L99.04 30.42L98.98 31.4L99.06 32.38L99.25 33.35L99.45 34.33L99.58 35.31L99.6 36.29L99.53 37.27L99.44 38.25L99.4 39.23L99.41 40.21L99.42 41.19L99.36 42.17L99.2 43.15L98.98 44.12L98.8 45.1L98.74 46.08L98.83 47.06L99.03 48.04L99.23 49.02L99.34 50L99.33 50.98L99.26 51.96L99.2 52.94L99.2 53.92L99.27 54.9L99.35 55.88L99.36 56.85L99.29 57.83L99.18 58.81L99.13 59.79L99.19 60.77L99.38 61.75L99.6 62.73L99.76 63.71L99.79 64.69L99.66 65.67L99.46 66.65L99.28 67.62L99.17 68.6L99.13 69.58L99.08 70.56L98.97 71.54L98.8 72.52L98.61 73.5L98.5 74.48L98.51 75.46L98.63 76.44L98.76 77.42L98.81 78.4L98.72 79.38L98.52 80.35L98.3 81.33L98.15 82.31L98.11 83.29L98.16 84.27L98.22 85.25L98.23 86.23L98.19 87.21L98.15 88.19L98.17 89.17L98.3 90.15L98.48 91.12L98.63 92.1L98.65 93.08L98.51 94.06L98.27 95.04L98.02 96.02L97.86 97Q99.36 99.77 93.5 99.24L91.69 99.06L89.88 99.08L88.06 99.23L86.25 99.28L84.44 99.31L82.62 99.43L80.81 99.48L79 99.4L77.19 99.44L75.38 99.65L73.56 99.77L71.75 99.73L69.94 99.73L68.12 99.73L66.31 99.59L64.5 99.49L62.69 99.6L60.88 99.71L59.06 99.64L57.25 99.58L55.44 99.63L53.62 99.62L51.81 99.58L50 99.71L48.19 99.92L46.38 99.93L44.56 99.81L42.75 99.78L40.94 99.78L39.12 99.67L37.31 99.64L35.5 99.74L33.69 99.71L31.88 99.5L30.06 99.39L28.25 99.43L26.44 99.43L24.62 99.42L22.81 99.55L21 99.65L19.19 99.52L17.38 99.4L15.56 99.44L13.75 99.48L11.94 99.41L10.12 99.39L8.31 99.4L6.5 99.24Q0.69 99.77 2.28 97L2.42 96.02L2.53 95.04L2.51 94.06L2.34 93.08L2.08 92.1L1.8 91.12L1.61 90.15L1.51 89.17L1.47 88.19L1.41 87.21L1.3 86.23L1.16 85.25L1.05 84.27L1.06 83.29L1.18 82.31L1.35 81.33L1.47 80.35L1.46 79.38L1.32 78.4L1.13 77.42L0.97 76.44L0.93 75.46L0.99 74.48L1.1 73.5L1.18 72.52L1.19 71.54L1.15 70.56L1.13 69.58L1.19 68.6L1.31 67.62L1.43 66.65L1.45 65.67L1.32 64.69L1.07 63.71L0.79 62.73L0.58 61.75L0.5 60.77L0.53 59.79L0.6 58.81L0.62 57.83L0.57 56.85L0.48 55.88L0.43 54.9L0.46 53.92L0.55 52.94L0.63 51.96L0.63 50.98L0.52 50L0.33 49.02L0.18 48.04L0.15 47.06L0.27 46.08L0.5 45.1L0.73 44.12L0.89 43.15L0.95 42.17L0.96 41.19L0.99 40.21L1.07 39.23L1.18 38.25L1.26 37.27L1.23 36.29L1.09 35.31L0.91 34.33L0.77 33.35L0.76 32.38L0.88 31.4L1.07 30.42L1.22 29.44L1.26 28.46L1.19 27.48L1.08 26.5L1 25.52L0.99 24.54L1.04 23.56L1.06 22.58L1.02 21.6L0.91 20.62L0.81 19.65L0.8 18.67L0.95 17.69L1.22 16.71L1.53 15.73L1.76 14.75L1.87 13.77L1.86 12.79L1.83 11.81L1.84 10.83L1.93 9.85L2.05 8.88L2.15 7.9L2.16 6.92L2.11 5.94L2.07 4.96L2.12 3.98L2.28 3Q0.69 0.3 6.5 1 Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
 .inv-defs { position: absolute; }
 .inv-corner { position: absolute; width: 58px; height: 58px; z-index: 1; }
-.inv-corner.tl { left: 12px; top: 12px; transform: scaleY(-1); }
-.inv-corner.tr { right: 12px; top: 12px; transform: scale(-1, -1); }
-.inv-corner.bl { left: 12px; bottom: calc(var(--w) * .42 - 22px); }
-.inv-corner.br { right: 12px; bottom: calc(var(--w) * .42 - 22px); transform: scaleX(-1); }
+.inv-corner.tl { left: 17px; top: 17px; transform: scaleY(-1); }
+.inv-corner.tr { right: 17px; top: 17px; transform: scale(-1, -1); }
+.inv-corner.bl { left: 17px; bottom: calc(var(--w) * .42 - 22px); }
+.inv-corner.br { right: 17px; bottom: calc(var(--w) * .42 - 22px); transform: scaleX(-1); }
 .inv-blessing { position: relative; z-index: 2; margin: 4px 0 0; font: 15px/1.4 var(--deva); color: #8c1c1c; letter-spacing: .02em; }
 .card.invite .inv-title { margin: 6px 0 0; font-size: 40px; line-height: 1.05; color: #8a1a22; }
 .inv-body { margin: 12px auto 0; max-width: 30ch; font-size: 18px; line-height: 1.5; font-style: italic; color: #5a3a1c; }
@@ -206,17 +241,15 @@ a { color: inherit; }
 
 /* ---------------------------------------------------------------- 5. where */
 #venue { text-align: center; }
-.arch { width: min(76vw, 320px); aspect-ratio: .82; margin: 26px auto 0; border: 3px solid var(--gold); overflow: hidden;
-  border-radius: 999px 999px 4px 4px / 46% 46% 4px 4px; box-shadow: 0 0 0 6px rgba(201, 161, 90, .18), 0 14px 30px rgba(0, 0, 0, .5); }
+.arch-wrap { position: relative; width: min(76vw, 320px); margin: 40px auto 0; }
+.arch { width: 100%; aspect-ratio: .82; overflow: hidden; border-radius: 999px 999px 4px 4px / 46% 46% 4px 4px; }
 .arch img, .arch video { width: 100%; height: 100%; object-fit: cover; display: block; filter: sepia(.2) saturate(1.05); }
 .venue-name { margin-top: 24px; font-size: 27px; font-weight: 600; letter-spacing: .02em; color: var(--gold-l); line-height: 1.15; }
 .venue-addr { margin-top: 8px; font-style: italic; font-size: 18px; }
 .map-card { width: 100%; max-width: 380px; height: 210px; margin: 24px auto 0; border-radius: 10px; overflow: hidden;
   border: 2px solid rgba(201, 161, 90, .6); background: #e9d6b4; }
 .map-card iframe { width: 100%; height: 100%; border: 0; filter: sepia(.5) saturate(.85) contrast(.95) brightness(.95); }
-.two-col { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 20px; text-align: center; }
-.two-col h4, .dress-rows h4 { font-size: 30px; color: var(--gold-l); line-height: 1.1; }
-.two-col p { font-size: 16px; }
+.dress-rows h4 { font-size: 30px; color: var(--gold-l); line-height: 1.1; }
 
 /* ---------------------------------------------------------------- 6. dress code */
 #dress { text-align: center; }
@@ -321,6 +354,24 @@ dialog .link { display: block; margin: 12px auto 0; color: var(--ink); }
 /* venue video with petals falling beside and behind the arch (app.js sizes the canvas to the arch's height) */
 #venueArch { position: relative; z-index: 1; }
 #venueArch img, #venueArch video { filter: none; }
+/* the varmala's frame: polished gold with a fine inner line, a lotus crest and gold gems, glowing softly */
+#venueArch { border: 6px solid transparent;
+  background: linear-gradient(#2a0306, #2a0306) padding-box,
+    linear-gradient(155deg, #fff3c8, #e3b04f 18%, #8a5a1c 40%, #f3cf7a 58%, #a06d26 78%, #ffe7a6) border-box;
+  box-shadow: 0 0 0 1px rgba(255, 236, 180, .5), 0 0 0 5px rgba(42, 3, 6, .9), 0 0 0 6.5px rgba(233, 196, 106, .85),
+    0 0 26px rgba(240, 198, 110, .28), 0 22px 44px rgba(0, 0, 0, .55);
+  animation: archGlow 4.5s ease-in-out infinite; }
+@keyframes archGlow { 50% { box-shadow: 0 0 0 1px rgba(255, 236, 180, .6), 0 0 0 5px rgba(42, 3, 6, .9), 0 0 0 6.5px rgba(233, 196, 106, .95),
+    0 0 44px rgba(240, 198, 110, .45), 0 22px 44px rgba(0, 0, 0, .55); } }
+.arch-line { position: absolute; inset: 7px; border: 1px solid rgba(246, 210, 140, .75); pointer-events: none; z-index: 2;
+  border-radius: 999px 999px 3px 3px / 46% 46% 3px 3px; box-shadow: inset 0 0 22px rgba(20, 2, 4, .35); }
+.arch-crest { position: absolute; left: 50%; top: -31px; width: 78px; transform: translateX(-50%); z-index: 3; pointer-events: none;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .5)); }
+.arch-gem { position: absolute; width: 18px; height: 18px; border-radius: 50%; z-index: 3; pointer-events: none;
+  background: radial-gradient(circle, #c2263c 0 27%, transparent 30%), radial-gradient(circle at 35% 30%, #fff1c1, #d9a441 45%, #8a5a1c 82%);
+  box-shadow: 0 0 0 1.5px #5b3510, 0 2px 6px rgba(0, 0, 0, .5); }
+.arch-gem.l { left: -8px; bottom: -8px; } .arch-gem.r { right: -8px; bottom: -8px; }
+.arch-gem.ml, .arch-gem.mr { top: calc(46% - 6px); width: 14px; height: 14px; } .arch-gem.ml { left: -7px; } .arch-gem.mr { right: -7px; }
 /* the varmala's opening frame, faded in over the held last frame so the loop dissolves back to the start (app.js) */
 #venueArch .vm-fade { position: absolute; inset: 0; opacity: 0; transition: opacity .75s ease; pointer-events: none; }
 #venueArch .vm-fade.on { opacity: 1; }

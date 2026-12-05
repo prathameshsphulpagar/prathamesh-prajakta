@@ -428,7 +428,7 @@
 
   // petals drifting down beside and behind the arch (the canvas spans the arch's height, under it), only while on screen
   (() => {
-    const arch = $("#venueArch"), c = $("#petals"), ctx = c.getContext("2d");
+    const arch = $("#venueArch"), frame = $("#venueFrame"), c = $("#petals"), ctx = c.getContext("2d");
     const vm = $("#varmala");                // the varmala starts when the hall comes into view, then loops:
     const vmFade = arch.querySelector(".vm-fade");
     // it ends on the garlanded couple: hold that last frame 1 s, dissolve to the opening frame, play again
@@ -443,8 +443,8 @@
     if (reduced) return;
     let w = 0, h = 0, run = false;
     const size = () => {
-      c.style.top = Math.max(0, arch.offsetTop - 40) + "px";
-      c.style.height = arch.offsetHeight + 80 + "px";
+      c.style.top = Math.max(0, frame.offsetTop - 40) + "px";        // the gold frame's box, crest and all
+      c.style.height = frame.offsetHeight + 80 + "px";
       const r = c.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
       w = r.width; h = r.height;
       c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);

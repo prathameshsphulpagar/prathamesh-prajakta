@@ -62,6 +62,7 @@
         <!-- the invitation card (redesigned 2026-12-05): ivory card, double gold frame, gold corner flourishes,
              blessing, the letter, lotus divider, the names in gold (the details stay in their own sections) -->
         <article class="card invite" id="letterCard">
+          <div class="inv-paper" aria-hidden="true"></div>
           <svg class="inv-defs" aria-hidden="true" width="0" height="0">
             <defs>
               <linearGradient id="invGold" x1="0" y1="0" x2="1" y2="1">
@@ -88,13 +89,32 @@
           <svg class="inv-corner tr" aria-hidden="true"><use href="#invCorner"/></svg>
           <svg class="inv-corner bl" aria-hidden="true"><use href="#invCorner"/></svg>
           <svg class="inv-corner br" aria-hidden="true"><use href="#invCorner"/></svg>
+          <svg class="inv-crest" aria-hidden="true"><use href="#invLotus"/></svg>
+          <i class="inv-gem tl" aria-hidden="true"></i><i class="inv-gem tr" aria-hidden="true"></i>
           <p class="inv-blessing" data-k="blessing"></p>
           <h2 class="script inv-title" data-k="letter_title"></h2>
           <p class="inv-body" data-k="letter_body"></p>
           <svg class="inv-lotus" aria-hidden="true"><use href="#invLotus"/></svg>
           <p class="inv-names script" data-k="letter_sign"></p>
         </article>
-        <div class="env-front"></div>
+        <!-- the wax seal: a heart pressed in red wax (asked 2026-12-06: "insted of p&p ... make it lovely hear shape") -->
+        <div class="env-front"><svg class="env-seal" viewBox="0 0 100 100" aria-hidden="true">
+          <defs>
+            <radialGradient id="sealWax" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="#c8202c"/><stop offset=".55" stop-color="#9a121c"/><stop offset="1" stop-color="#5c0910"/></radialGradient>
+            <radialGradient id="sealPress" cx=".5" cy=".42" r=".7"><stop offset="0" stop-color="#a5161f"/><stop offset="1" stop-color="#7a0c15"/></radialGradient>
+            <linearGradient id="sealGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c1"/><stop offset=".45" stop-color="#e0ac4e"/><stop offset="1" stop-color="#8a6024"/></linearGradient>
+          </defs>
+          <path d="M98.70 50.00 L99.31 53.23 L98.42 56.37 L96.51 59.25 L94.54 61.93 L93.24 64.68 L92.69 67.68 L92.29 70.86 L91.29 73.84 L89.33 76.28 L86.65 78.12 L83.80 79.64 L81.21 81.21 L78.93 82.99 L76.69 84.78 L74.28 86.34 L71.72 87.63 L69.25 89.03 L67.00 91.04 L64.87 93.79 L62.54 96.79 L59.76 99.08 L56.57 99.88 L53.22 99.07 L50.00 97.34 L47.00 95.70 L44.10 94.79 L41.14 94.54 L38.12 94.34 L35.21 93.56 L32.58 92.06 L30.18 90.18 L27.83 88.40 L25.34 86.91 L22.77 85.48 L20.41 83.74 L18.46 81.54 L16.76 79.15 L14.85 76.97 L12.25 75.22 L8.97 73.69 L5.65 71.87 L3.23 69.37 L2.36 66.17 L2.96 62.60 L4.25 59.10 L5.31 55.88 L5.69 52.90 L5.57 50.00 L5.52 47.08 L5.92 44.20 L6.68 41.38 L7.41 38.59 L7.81 35.68 L8.03 32.62 L8.58 29.57 L9.89 26.84 L11.93 24.56 L14.19 22.52 L16.06 20.24 L17.33 17.33 L18.34 13.90 L19.76 10.59 L22.08 8.21 L25.29 7.21 L28.96 7.33 L32.55 7.86 L35.77 8.08 L38.69 7.77 L41.49 7.21 L44.31 6.79 L47.16 6.65 L50.00 6.47 L52.89 5.89 L55.94 4.86 L59.17 3.90 L62.40 3.73 L65.36 4.76 L67.93 6.72 L70.28 8.87 L72.83 10.46 L75.84 11.33 L79.18 11.97 L82.33 13.14 L84.68 15.32 L86.01 18.42 L86.63 21.89 L87.12 25.20 L87.90 28.12 L88.97 30.78 L90.04 33.41 L90.89 36.12 L91.68 38.83 L92.84 41.48 L94.66 44.12 L96.87 46.93Z" fill="url(#sealWax)"/>
+          <circle cx="50" cy="50" r="35" fill="url(#sealPress)" stroke="#5c0910" stroke-width=".8"/>
+          <circle cx="50" cy="50" r="33.5" fill="none" stroke="url(#sealGold)" stroke-width="1.5"/>
+          <g fill="url(#sealGold)"><circle cx="88.71" cy="57.85" r="1.15"/><circle cx="82.76" cy="72.06" r="1.15"/><circle cx="71.82" cy="82.92" r="1.15"/><circle cx="57.56" cy="88.77" r="1.15"/><circle cx="42.15" cy="88.71" r="1.15"/><circle cx="27.94" cy="82.76" r="1.15"/><circle cx="17.08" cy="71.82" r="1.15"/><circle cx="11.23" cy="57.56" r="1.15"/><circle cx="11.29" cy="42.15" r="1.15"/><circle cx="17.24" cy="27.94" r="1.15"/><circle cx="28.18" cy="17.08" r="1.15"/><circle cx="42.44" cy="11.23" r="1.15"/><circle cx="57.85" cy="11.29" r="1.15"/><circle cx="72.06" cy="17.24" r="1.15"/><circle cx="82.92" cy="28.18" r="1.15"/><circle cx="88.77" cy="42.44" r="1.15"/></g>
+          <g class="env-heart">
+            <path d="M50 68C29 55 24 41 34.5 34.5C42 30 48.5 33.5 50 39C51.5 33.5 58 30 65.5 34.5C76 41 71 55 50 68Z" fill="url(#sealGold)" stroke="#6b4416" stroke-width=".9"/>
+            <path d="M37.5 38.5C40 35.5 44 35.6 46 38" fill="none" stroke="#fff8e0" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+          </g>
+          <path d="M28 26C33 19 42 15 51 15" fill="none" stroke="#ffd4d4" stroke-width="2.4" stroke-linecap="round" opacity=".35"/>
+          <path d="M69 31l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2z" fill="#fff6dc" opacity=".9"/>
+        </svg></div>
       </div>
     </section>
 
@@ -137,15 +157,27 @@
       <h2 class="title script reveal">Where</h2>
       <!-- petals fall beside and behind the arch, never across the couple -->
       <canvas class="petals" id="petals" aria-hidden="true"></canvas>
-      <div class="arch reveal" id="venueArch"><video id="varmala" muted playsinline preload="metadata" poster="assets/img/venue_real.jpg" aria-label="The bride and groom exchange garlands on the mandap"><source src="assets/video/varmala.mp4" type="video/mp4"></video><img class="vm-fade" src="assets/img/venue_real.jpg" alt="" aria-hidden="true"></div>
+      <!-- the varmala in a polished-gold arch: a fine inner line, a lotus crest on top, gold gems at the corners -->
+      <div class="arch-wrap reveal" id="venueFrame">
+        <div class="arch" id="venueArch"><video id="varmala" muted playsinline preload="metadata" poster="assets/img/venue_real.jpg" aria-label="The bride and groom exchange garlands on the mandap"><source src="assets/video/varmala.mp4" type="video/mp4"></video><img class="vm-fade" src="assets/img/venue_real.jpg" alt="" aria-hidden="true"><span class="arch-line" aria-hidden="true"></span></div>
+        <svg class="arch-crest" viewBox="0 0 120 64" aria-hidden="true">
+          <defs><linearGradient id="crestGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1c1"/><stop offset=".45" stop-color="#e2ad4c"/><stop offset="1" stop-color="#8a5a1c"/></linearGradient></defs>
+          <g fill="url(#crestGold)" stroke="#5b3510" stroke-width=".8">
+            <path d="M60 4C70 18 70 34 60 46C50 34 50 18 60 4Z"/>
+            <path d="M60 46C46 40 36 28 34 14C46 18 56 30 60 46Z"/><path d="M60 46C74 40 84 28 86 14C74 18 64 30 60 46Z"/>
+            <path d="M60 50C42 50 24 42 14 30C30 32 48 40 60 50Z"/><path d="M60 50C78 50 96 42 106 30C90 32 72 40 60 50Z"/>
+            <path d="M30 54Q60 44 90 54Q60 62 30 54Z"/>
+          </g>
+          <circle cx="60" cy="55.5" r="3.4" fill="#c2263c" stroke="#5b3510" stroke-width=".8"/>
+          <g fill="#fff6dc"><circle cx="24" cy="54" r="1.9"/><circle cx="96" cy="54" r="1.9"/><circle cx="60" cy="2.6" r="1.7"/></g>
+        </svg>
+        <i class="arch-gem l" aria-hidden="true"></i><i class="arch-gem r" aria-hidden="true"></i><i class="arch-gem ml" aria-hidden="true"></i><i class="arch-gem mr" aria-hidden="true"></i>
+      </div>
       <h3 class="venue-name reveal" data-k="venue.name"></h3>
       <p class="venue-addr reveal" data-k="venue.address"></p>
       <div class="btn-row reveal"><a class="pill gold" id="directions" target="_blank" rel="noopener">Get directions</a></div>
       <div class="map-card reveal"><iframe id="map" title="Map of the venue" loading="lazy"
            referrerpolicy="no-referrer-when-downgrade"></iframe></div>
-      <div class="two-col reveal">
-        <div><h4 class="script">By car</h4><p data-k="venue.by_car"></p></div>
-      </div>
     </section>
 
     <!-- ============ 6. RSVP ============ -->
