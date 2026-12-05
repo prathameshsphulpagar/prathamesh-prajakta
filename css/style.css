@@ -114,21 +114,39 @@ a { color: inherit; }
 
 /* ---------------------------------------------------------------- 2. letter in a red lace envelope */
 #letter { display: grid; place-items: end center; padding-top: 4vh; padding-bottom: 8vh; }
-.envelope { --w: min(86vw, 390px); --pull: 0; position: relative; width: var(--w); height: calc(var(--w) * 1.8); overflow: hidden; }
+.envelope { --w: min(86vw, 390px); --pull: 0; position: relative; width: var(--w); height: calc(var(--w) * 2.3); overflow: hidden; }
 /* the envelope is two drawn images (blender/make_envelope.py): damask lace, scalloped trim, V-shaped pocket */
 .env-back, .env-front { position: absolute; left: -2%; right: -2%; bottom: 0; height: calc(var(--w) * .70);
   background: center / 100% 100% no-repeat; pointer-events: none; }
-.env-back { background-image: url("../assets/img/envelope_back.png"); filter: drop-shadow(0 16px 26px rgba(0, 0, 0, .6)); }
-.env-front { background-image: url("../assets/img/envelope_front.png"); }
+/* second design (blender/make_envelope_v2.py): wine silk under floral lace, scalloped gold-thread edges, wax seal */
+.env-back { background-image: url("../assets/img/envelope_back_v2.png"); filter: drop-shadow(0 16px 26px rgba(0, 0, 0, .6)); }
+.env-front { background-image: url("../assets/img/envelope_front_v2.png"); filter: drop-shadow(0 -2px 6px rgba(0, 0, 0, .35)); }
 .envelope .card { position: absolute; left: 6%; right: 6%; bottom: calc(var(--w) * .2); padding: 30px 22px calc(var(--w) * .42);
   border-radius: 3px; text-align: center; box-shadow: 0 6px 18px rgba(0, 0, 0, .45); border: 0;
   transform: translateY(calc((1 - var(--pull)) * var(--w) * .78)); will-change: transform; }
-.pin { position: absolute; left: 14px; top: 12px; width: 26px; height: 26px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff6dc, #e8c27a 35%, #a8742e 75%);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, .4), 10px 4px 0 -8px #c9a15a; }
-.card h2 { color: #a8781e; font-size: 44px; line-height: 1.02; }
-.card .body { font-size: 19px; margin-top: 14px; color: #6a4a24; }
-.card .sign { color: #a8781e; font-size: 36px; margin-top: 16px; }
+/* the invitation card: ivory with a faint paper grain, a double gold frame, gold corner flourishes */
+.card.invite { padding: 34px 26px calc(var(--w) * .42); color: #4a2a14; border-radius: 4px;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, .7), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .42 0 0 0 0 .25 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #fffaf0, #f6ecd6);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .5), inset 0 0 40px rgba(170, 120, 50, .12); }
+.card.invite::before, .card.invite::after { content: ""; position: absolute; pointer-events: none; border-radius: 2px; }
+.card.invite::before { inset: 9px; border: 1px solid #c9a15a; }
+.card.invite::after { inset: 14px; border: 2px solid #c9a15a; opacity: .75; }
+.inv-defs { position: absolute; }
+.inv-corner { position: absolute; width: 58px; height: 58px; z-index: 1; }
+.inv-corner.tl { left: 12px; top: 12px; transform: scaleY(-1); }
+.inv-corner.tr { right: 12px; top: 12px; transform: scale(-1, -1); }
+.inv-corner.bl { left: 12px; bottom: calc(var(--w) * .42 - 22px); }
+.inv-corner.br { right: 12px; bottom: calc(var(--w) * .42 - 22px); transform: scaleX(-1); }
+.inv-blessing { position: relative; z-index: 2; margin: 4px 0 0; font: 15px/1.4 var(--deva); color: #8c1c1c; letter-spacing: .02em; }
+.card.invite .inv-title { margin: 6px 0 0; font-size: 40px; line-height: 1.05; color: #8a1a22; }
+.inv-body { margin: 12px auto 0; max-width: 30ch; font-size: 18px; line-height: 1.5; font-style: italic; color: #5a3a1c; }
+.inv-lotus { display: block; width: 120px; height: 40px; margin: 14px auto 2px; }
+.inv-names { margin: 0; font-size: 44px; line-height: 1.15;
+  background: linear-gradient(180deg, #e9c97e 0%, #b8862e 55%, #8a5a1a 100%); -webkit-background-clip: text;
+  background-clip: text; color: transparent; filter: drop-shadow(0 1px 0 rgba(255, 245, 220, .8)); }
 
 /* ---------------------------------------------------------------- 3. save the date */
 #dates { text-align: center; }
@@ -249,10 +267,8 @@ dialog .link { display: block; margin: 12px auto 0; color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .reveal, .timeline li { transition: none; } }
 
 /* ---------------------------------------------------------------- 2026-12-05: Blender stills of the realistic couple */
-.stage .st-open { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-  transform: scale(1.03); transform-origin: 50% 72%; }
-.stage.opened .st-open { animation: kenburns 24s 3s ease-in-out infinite alternate; }
-@keyframes kenburns { from { transform: scale(1.03); } to { transform: scale(1.1) translateY(-1.2%); } }
+.stage .st-open { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #120103; }
+/* the camera move is in the video now (no CSS zoom) */
 .stage .dust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; }
 /* the closed velvet (also a Blender still) parts in two halves */
 .curtain-half { position: absolute; top: 0; bottom: 0; width: 50.4%; background: #3a0508 url("../assets/img/stage_closed.jpg") no-repeat;
@@ -291,5 +307,5 @@ dialog .link { display: block; margin: 12px auto 0; color: var(--ink); }
 
 /* venue still with falling petals */
 #venueArch { position: relative; }
-#venueArch img { filter: none; }
+#venueArch img, #venueArch video { filter: none; }
 #venueArch canvas.petals { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }

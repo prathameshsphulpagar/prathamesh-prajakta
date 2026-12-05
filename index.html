@@ -19,7 +19,11 @@
     <!-- ============ 1. glitter -> curtains part -> names over the couple on the stage ============ -->
     <section id="intro" aria-label="Invitation">
       <div class="stage" id="stage">
-        <img class="st-open" id="stOpen" src="assets/img/stage_open.jpg" alt="Prathamesh and Prajakta dancing on a stage in a beam of light" fetchpriority="high">
+        <!-- the dance (Blender, Cycles): 4 s of camera travelling in, then a seamless 12 s waltz loop (app.js) -->
+        <video class="st-open" id="stOpen" muted playsinline preload="auto" poster="assets/img/stage_open.jpg"
+               aria-label="Prathamesh and Prajakta dancing on a stage in a beam of light">
+          <source src="assets/video/dance.mp4" type="video/mp4">
+        </video>
         <canvas class="dust" id="dust" aria-hidden="true"></canvas>
         <div class="curtain-half left" aria-hidden="true"></div>
         <div class="curtain-half right" aria-hidden="true"></div>
@@ -53,11 +57,40 @@
     <section id="letter" class="sec satin" aria-label="Letter">
       <div class="envelope" id="envelope">
         <div class="env-back"></div>
-        <article class="card paper" id="letterCard">
-          <i class="pin" aria-hidden="true"></i>
-          <h2 class="script" data-k="letter_title"></h2>
-          <p class="body" data-k="letter_body"></p>
-          <p class="sign script" data-k="letter_sign"></p>
+        <!-- the invitation card (redesigned 2026-12-05): ivory card, double gold frame, gold corner flourishes,
+             blessing, the letter, lotus divider, the names in gold (the details stay in their own sections) -->
+        <article class="card invite" id="letterCard">
+          <svg class="inv-defs" aria-hidden="true" width="0" height="0">
+            <defs>
+              <linearGradient id="invGold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#f6dea0"/><stop offset=".45" stop-color="#c9a15a"/><stop offset="1" stop-color="#8a6024"/>
+              </linearGradient>
+              <symbol id="invCorner" viewBox="0 0 80 80">
+                <path d="M4 76 C4 40 18 14 50 6 M4 76 C14 58 30 48 52 46 M50 6 C42 14 40 24 46 30 C52 36 62 30 58 22
+                         M52 46 C44 42 36 46 38 54 C40 62 52 60 52 52" fill="none" stroke="url(#invGold)" stroke-width="2.2"
+                      stroke-linecap="round"/>
+                <path d="M22 30 q8 -10 16 -4 q-6 10 -16 4z M30 58 q10 -4 14 4 q-8 6 -14 -4z" fill="url(#invGold)" opacity=".85"/>
+                <circle cx="62" cy="8" r="2.4" fill="url(#invGold)"/><circle cx="70" cy="6" r="1.6" fill="url(#invGold)"/>
+                <circle cx="8" cy="64" r="1.6" fill="url(#invGold)"/>
+              </symbol>
+              <symbol id="invLotus" viewBox="0 0 120 40">
+                <path d="M60 6 C52 16 52 26 60 34 C68 26 68 16 60 6z M60 34 C48 30 40 22 38 12 C48 14 56 22 60 34z
+                         M60 34 C72 30 80 22 82 12 C72 14 64 22 60 34z M60 34 C44 34 32 30 26 22 C38 22 50 26 60 34z
+                         M60 34 C76 34 88 30 94 22 C82 22 70 26 60 34z" fill="url(#invGold)"/>
+                <path d="M2 34 H40 M80 34 H118" stroke="url(#invGold)" stroke-width="1.4"/>
+                <circle cx="2" cy="34" r="1.8" fill="url(#invGold)"/><circle cx="118" cy="34" r="1.8" fill="url(#invGold)"/>
+              </symbol>
+            </defs>
+          </svg>
+          <svg class="inv-corner tl" aria-hidden="true"><use href="#invCorner"/></svg>
+          <svg class="inv-corner tr" aria-hidden="true"><use href="#invCorner"/></svg>
+          <svg class="inv-corner bl" aria-hidden="true"><use href="#invCorner"/></svg>
+          <svg class="inv-corner br" aria-hidden="true"><use href="#invCorner"/></svg>
+          <p class="inv-blessing" data-k="blessing"></p>
+          <h2 class="script inv-title" data-k="letter_title"></h2>
+          <p class="inv-body" data-k="letter_body"></p>
+          <svg class="inv-lotus" aria-hidden="true"><use href="#invLotus"/></svg>
+          <p class="inv-names script" data-k="letter_sign"></p>
         </article>
         <div class="env-front"></div>
       </div>
@@ -102,7 +135,7 @@
     <!-- ============ 5. where ============ -->
     <section id="venue" class="sec wine" aria-label="Venue">
       <h2 class="title script reveal">Where</h2>
-      <div class="arch reveal" id="venueArch"><img src="assets/img/venue_real.jpg" alt="The bride and groom on the mandap in the decorated hall" loading="lazy"><canvas class="petals" id="petals" aria-hidden="true"></canvas></div>
+      <div class="arch reveal" id="venueArch"><video id="varmala" muted playsinline preload="metadata" poster="assets/img/venue_real.jpg" aria-label="The bride and groom exchange garlands on the mandap"><source src="assets/video/varmala.mp4" type="video/mp4"></video><canvas class="petals" id="petals" aria-hidden="true"></canvas></div>
       <h3 class="venue-name reveal" data-k="venue.name"></h3>
       <p class="venue-addr reveal" data-k="venue.address"></p>
       <div class="btn-row reveal"><a class="pill gold" id="directions" target="_blank" rel="noopener">Get directions</a></div>

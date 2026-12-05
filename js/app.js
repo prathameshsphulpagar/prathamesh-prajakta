@@ -203,9 +203,14 @@
     setTimeout(() => { glitterEl.hidden = true; }, 1300);
   };
 
+  // the dance video: the camera travels in once (0-4 s), then frames 4-16 s loop seamlessly (the dance is cyclic)
+  const dance = $("#stOpen");
+  const LOOP_FROM = 4.0;
+  dance.addEventListener("ended", () => { dance.currentTime = LOOP_FROM; dance.play().catch(() => {}); });
   function openCurtains() {
     if (opened) return;
     opened = true;
+    dance.play().catch(() => {});
     stage.classList.add("opened");
     names.classList.add("play");
     startDust();
@@ -384,6 +389,10 @@
   // petals drifting down over the rendered hall, only while it is on screen
   (() => {
     const arch = $("#venueArch"), c = $("#petals"), ctx = c.getContext("2d");
+    const vm = $("#varmala");                // the varmala plays once when the hall comes into view, then rests
+    new IntersectionObserver((es, ob) => {
+      if (es.some((e) => e.isIntersecting)) { vm.play().catch(() => {}); ob.disconnect(); }
+    }, { threshold: 0.5 }).observe(arch);
     if (reduced) return;
     let w = 0, h = 0, run = false;
     const size = () => {
