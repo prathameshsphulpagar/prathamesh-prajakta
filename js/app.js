@@ -220,10 +220,11 @@
   function writeNames() {
     if (names.classList.contains("play")) return;
     names.classList.add("play");
-    setTimeout(unlock, reduced ? 500 : 18000);   // on slow data the video may never end: 18 s after the names start
+    setTimeout(unlock, reduced ? 500 : 9500);    // the names are written by then (the date lands at ~8.5 s)
   }
-  // The guest may scroll on once the dance has played through (16 s): the "Scroll" hint appears and the page starts
-  // bouncing at that moment (asked 2026-12-06: "it should apear when dance vedio complete and page start bouncing").
+  // The guest may scroll on once the names are written: the "Scroll" hint appears and the page starts bouncing at that
+  // moment (asked 2026-12-06: first "when dance vedio complete and page start bouncing", then "scroll option is
+  // comming to late"); the dance's end still unlocks it if that comes first.
   let unlocked = false;
   function unlock() {
     if (unlocked) return;

@@ -63,17 +63,17 @@ a { color: inherit; }
 .stage.opened .name-veil { opacity: 1; }
 @keyframes write { to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(-30%); } to { opacity: 1; transform: translateY(-50%); } }
-/* "Scroll": a small dark, gold-edged pill so it reads over the bright dance floor, with a bouncing arrow */
+/* "Scroll": a small gold pill in the same style as the page's buttons, with a bouncing arrow and a soft gold glow */
 .scroll-hint { position: absolute; left: 50%; bottom: max(4%, calc(env(safe-area-inset-bottom) + 10px)); transform: translateX(-50%);
-  background: rgba(22, 2, 5, .8); border: 1px solid rgba(240, 198, 110, .75); border-radius: 999px; padding: .6cqh 1.7cqh .7cqh;
-  box-shadow: 0 0 1.4cqh rgba(240, 198, 110, .25), 0 4px 12px rgba(0, 0, 0, .4); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
-  color: var(--gold-l); font-size: 1.45cqh; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; opacity: 0;
-  transition: opacity 1s; display: grid; justify-items: center; gap: .25cqh; pointer-events: none; }
-.scroll-hint span { padding-left: .28em; }
+  background: linear-gradient(180deg, #f6dc9a, #c8913e); border: 0; border-radius: 999px; padding: .65cqh 1.9cqh .75cqh;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .35), inset 0 1px 0 #fff6d8;
+  color: #4a2a10; font-size: 1.5cqh; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; opacity: 0;
+  transition: opacity 1s; display: grid; justify-items: center; gap: .2cqh; pointer-events: none; }
+.scroll-hint span { padding-left: .22em; }
 .scroll-hint i { width: 1.05cqh; height: 1.05cqh; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(45deg);
   animation: bob 1.4s ease-in-out infinite; }
 .scroll-hint.on { opacity: 1; pointer-events: auto; animation: hintGlow 2.4s ease-in-out infinite; }
-@keyframes hintGlow { 50% { box-shadow: 0 0 2.2cqh rgba(240, 198, 110, .5), 0 4px 12px rgba(0, 0, 0, .4); } }
+@keyframes hintGlow { 50% { box-shadow: 0 6px 18px rgba(0, 0, 0, .35), inset 0 1px 0 #fff6d8, 0 0 2.4cqh rgba(246, 220, 154, .6); } }
 @keyframes bob { 50% { transform: translateY(.8cqh) rotate(45deg); } }
 /* after the opening the page hops up and settles, so the next card peeks in from below (app.js nudge) */
 #app.nudge { animation: nudge 1.6s cubic-bezier(.3, .7, .4, 1); }
