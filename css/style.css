@@ -321,6 +321,9 @@ dialog .link { display: block; margin: 12px auto 0; color: var(--ink); }
 /* venue video with petals falling beside and behind the arch (app.js sizes the canvas to the arch's height) */
 #venueArch { position: relative; z-index: 1; }
 #venueArch img, #venueArch video { filter: none; }
+/* the varmala's opening frame, faded in over the held last frame so the loop dissolves back to the start (app.js) */
+#venueArch .vm-fade { position: absolute; inset: 0; opacity: 0; transition: opacity .75s ease; pointer-events: none; }
+#venueArch .vm-fade.on { opacity: 1; }
 #venue canvas.petals { position: absolute; left: 0; top: 0; width: 100%; height: 0; pointer-events: none; z-index: 0; }
 
 /* the couple's song (js/music.js): a small gold button, top right of the invitation column */
