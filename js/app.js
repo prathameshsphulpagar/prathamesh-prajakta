@@ -168,7 +168,7 @@
   const G = new Glitter($("#glitterCanvas"));
   const stage = $("#stage");
   const names = $("#names");
-  const music = window.WeddingMusic || { start() {}, showButton() {} };   // js/music.js: the couple's song
+  const music = window.WeddingMusic || { arm() {}, start() {}, showButton() {} };   // js/music.js: the couple's song
   let opened = false, lastT = performance.now();
   body.classList.add("locked");
 
@@ -181,9 +181,14 @@
   requestAnimationFrame(frame);
 
   // swipe the glitter away; a tap opens straight away. The song starts softly with that first touch (browsers allow
-  // sound only inside a tap: pointerdown counts for a mouse, pointerup for a finger, so both try).
+  // sound only inside a tap: pointerdown counts for a mouse; a finger only arms it, and its pointerup / touchend
+  // starts it, and if iOS didn't count the swipe, the guest's next tap anywhere does: see music.js).
   let lastPt = null, downAt = 0;
-  glitterEl.addEventListener("pointerdown", (e) => { music.start(); lastPt = { x: e.offsetX, y: e.offsetY }; downAt = performance.now(); });
+  glitterEl.addEventListener("pointerdown", (e) => {
+    e.pointerType === "mouse" ? music.start() : music.arm();
+    lastPt = { x: e.offsetX, y: e.offsetY };
+    downAt = performance.now();
+  });
   glitterEl.addEventListener("pointermove", (e) => {
     if (!lastPt) return;
     const dx = e.offsetX - lastPt.x, dy = e.offsetY - lastPt.y;
@@ -215,8 +220,19 @@
   function writeNames() {
     if (names.classList.contains("play")) return;
     names.classList.add("play");
-    setTimeout(() => { body.classList.remove("locked"); $("#scrollHint").classList.add("on"); }, reduced ? 500 : 9000);
+    setTimeout(() => { body.classList.remove("locked"); $("#scrollHint").classList.add("on"); nudge(0); }, reduced ? 500 : 9000);
   }
+  // When the opening is over, the whole page hops up and settles, so the next card peeks in from below: there is
+  // more, scroll. Again every 6 s, three times at most, until the guest scrolls.
+  const app = $("#app");
+  function nudge(n) {
+    if (reduced || n > 2 || scrollY > 20) return;
+    app.classList.remove("nudge");
+    void app.offsetWidth;                         // restart the animation
+    app.classList.add("nudge");
+    setTimeout(() => nudge(n + 1), 6000);
+  }
+  addEventListener("scroll", () => { if (scrollY > 20) app.classList.remove("nudge"); }, { passive: true });
   function openCurtains() {
     if (opened) return;
     opened = true;

@@ -38,7 +38,11 @@
   function play(fade) {
     clearTimeout(stopTimer);
     graph();
-    if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+    if (ctx && ctx.state !== "running") {
+      ctx.resume().catch(() => {});
+      // iPhones wake Web Audio only when a sound starts inside the tap itself: a one-sample silent buffer does it.
+      try { const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(ctx.destination); s.start(0); } catch (e) { /* old Safari */ }
+    }
     if (audio.paused) ramp(0, 0.01);
     return audio.play().then(() => ramp(LEVEL, fade)).catch(() => {});
   }
@@ -48,9 +52,22 @@
     stopTimer = setTimeout(() => audio.pause(), sec * 1000 + 60);
   }
 
+  // iPhones allow sound only inside a real tap (touchend, pointerup from a finger, click or a key; never pointerdown
+  // or touchstart) and don't count every swipe as one. So once the guest has touched the glitter, every tap anywhere
+  // tries again until the song is really playing: if the opening swipe didn't count, their next touch starts it.
+  let wanted = false;
+  const TAPS = ["touchend", "pointerup", "click", "keydown"];
+  function retry() {
+    if (!wanted || !on) return;
+    if (!audio.paused && ctx && ctx.state === "running") { TAPS.forEach((g) => document.removeEventListener(g, retry, true)); return; }
+    play(FADE_IN);
+  }
+  TAPS.forEach((g) => document.addEventListener(g, retry, true));
+
   function show() {
     if (!btn) return;
     const playing = !audio.paused;
+    btn.classList.toggle("ask", wanted && on && !playing);   // gently pulses while the song waits for a tap
     btn.classList.toggle("off", !playing);
     btn.setAttribute("aria-pressed", String(playing));
     btn.setAttribute("aria-label", playing ? "Turn the music off" : "Turn the music on");
@@ -70,8 +87,10 @@
   show();
 
   window.WeddingMusic = {
+    // The guest's finger touched the glitter: the song is wanted, and the next real tap (see retry) starts it.
+    arm() { wanted = true; },
     // From the opening tap or swipe (browsers allow sound only inside one): starts soft.
-    start() { if (on && audio.paused) play(FADE_IN); },
+    start() { wanted = true; if (on && audio.paused) play(FADE_IN); },
     // Show the button once the invitation is open (it also starts the song if the browser blocked it).
     showButton() { btn && btn.classList.add("on"); show(); },
   };

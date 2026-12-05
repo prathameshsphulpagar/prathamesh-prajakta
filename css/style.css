@@ -70,8 +70,11 @@ a { color: inherit; }
   transition: opacity 1s; display: grid; justify-items: center; gap: .6cqh; pointer-events: none; }
 .scroll-hint i { width: 1.4cqh; height: 1.4cqh; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(45deg);
   animation: bob 1.6s infinite; }
-.scroll-hint.on { opacity: .9; pointer-events: auto; }
-@keyframes bob { 50% { transform: translateY(.8cqh) rotate(45deg); } }
+.scroll-hint.on { opacity: 1; pointer-events: auto; }
+@keyframes bob { 50% { transform: translateY(1.4cqh) rotate(45deg); } }
+/* after the opening the page hops up and settles, so the next card peeks in from below (app.js nudge) */
+#app.nudge { animation: nudge 1.6s cubic-bezier(.3, .7, .4, 1); }
+@keyframes nudge { 0%, 44%, 80%, 100% { transform: none; } 22% { transform: translateY(-9svh); } 62% { transform: translateY(-3.5svh); } }
 
 /* glitter card */
 .glitter { position: absolute; inset: 0; transition: opacity 1.2s; touch-action: none; }
@@ -326,6 +329,8 @@ dialog .link { display: block; margin: 12px auto 0; color: var(--ink); }
   background: rgba(28, 2, 5, .55); color: var(--gold-l); box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
   opacity: 0; pointer-events: none; transition: opacity .8s; -webkit-tap-highlight-color: transparent; }
 .sound.on { opacity: 1; pointer-events: auto; }
+.sound.on.ask { animation: soundAsk 1.6s ease-in-out infinite; }   /* the song is waiting for a tap (blocked by the phone) */
+@keyframes soundAsk { 50% { transform: scale(1.18); box-shadow: 0 0 0 8px rgba(236, 212, 154, .25); } }
 .sound svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .sound .note { fill: currentColor; transition: opacity .3s; }
 .sound .slash { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; opacity: 0; transition: opacity .3s; }
