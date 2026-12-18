@@ -211,14 +211,14 @@
     setTimeout(() => { glitterEl.hidden = true; }, 1300);
   };
 
-  // the dance video (2026-12-18, the 34.67 s AI tango): its curtains open and the camera travels in once, then frame
-  // 250 (8.333 s, the dance's first step) to the end loops seamlessly: the last 5 s glide back into that frame's hold
-  // (ai_research wedding README 3.23). The web copy has a keyframe exactly there, so the jump back is a quick seek;
-  // it is made while the last frame shows (requestVideoFrameCallback), so that frame is not held; `ended` as the
-  // fallback. 8.334 lies inside frame 250 (8.3333-8.3667 s).
+  // the dance video (v_2, 2026-12-18: the 28.33 s AI tango, its 8.3 s opening played in 2 s): its curtains open and
+  // the camera travels in once, then frame 60 (2.0 s, the dance's first step) to the end loops seamlessly: the last
+  // 5 s glide back into that frame's hold (ai_research wedding README 3.23-3.24). The web copy has a keyframe exactly
+  // there, so the jump back is a quick seek; it is made while the last frame shows (requestVideoFrameCallback), so
+  // that frame is not held; `ended` as the fallback. 2.001 lies inside frame 60 (2.0000-2.0333 s).
   const dance = $("#stOpen");
-  const LOOP_FROM = 8.334;
-  const loopBack = () => { dance.currentTime = LOOP_FROM; dance.play().catch(() => {}); };
+  const LOOP_FROM = 2.001;
+  const loopBack = () => { dance.currentTime = LOOP_FROM; dance.play().catch(() => {}); unlock(); };
   dance.addEventListener("ended", loopBack);
   if ("requestVideoFrameCallback" in HTMLVideoElement.prototype) {
     const watch = (now, meta) => {
@@ -232,20 +232,33 @@
   function writeNames() {
     if (names.classList.contains("play")) return;
     names.classList.add("play");
-    setTimeout(unlock, reduced ? 500 : 9500);    // the names are written by then (the date lands at ~8.5 s)
+    if (reduced) setTimeout(unlock, 500);
   }
-  // The guest may scroll on once the names are written: the "Scroll" hint appears and the page starts bouncing at that
-  // moment (asked 2026-12-06: first "when dance vedio complete and page start bouncing", then "scroll option is
-  // comming to late"); the dance's end still unlocks it if that comes first.
+  // v_2 (2026-12-18, user: "add one counter, after 25-30 seconds they can scroll ... we have to let them watch the
+  // video and let them know scroll below too"): the page stays put while the dance plays through once (28 s), with a
+  // ring at the bottom counting down; when the dance loops for the first time the "Scroll" hint takes its place and
+  // the page starts bouncing. The count runs on the video's own clock (it waits while the video buffers); scrolling
+  // opens anyway 40 s after the curtains, for slow connections. (Before: 9.5 s after the names began.)
   let unlocked = false;
+  const count = $("#scrollCount"), countN = $("#scrollCountN"), arc = $("#scrollArc");
+  const ARC = 100.53;                             // 2 pi r, r = 16
+  function tick() {
+    if (unlocked || !opened) return;
+    const total = dance.duration || 28.33;
+    const left = Math.max(0, total - dance.currentTime);
+    countN.textContent = Math.max(1, Math.ceil(left));
+    arc.style.strokeDashoffset = (ARC * (1 - left / total)).toFixed(2);
+    count.classList.add("on");
+  }
+  dance.addEventListener("timeupdate", tick);
   function unlock() {
     if (unlocked) return;
     unlocked = true;
+    count.classList.remove("on");
     body.classList.remove("locked");
     $("#scrollHint").classList.add("on");
     nudge(0);
   }
-  dance.addEventListener("ended", unlock, { once: true });
   // When the opening is over, the whole page hops up and settles, so the next card peeks in from below: there is
   // more, scroll. Again every 6 s, three times at most, until the guest scrolls.
   const app = $("#app");
@@ -263,6 +276,7 @@
     dance.addEventListener("playing", writeNames, { once: true });
     dance.play().catch(() => {});
     setTimeout(writeNames, 2000);
+    setTimeout(unlock, 40000);                    // slow connections: the dance may not get through in time
     stage.classList.add("opened");
     music.showButton();
     startDust();
