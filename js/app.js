@@ -211,13 +211,13 @@
     setTimeout(() => { glitterEl.hidden = true; }, 1300);
   };
 
-  // the dance video (v_2, 2026-12-18: the 28.33 s AI tango, its 8.3 s opening played in 2 s): its curtains open and
-  // the camera travels in once, then frame 60 (2.0 s, the dance's first step) to the end loops seamlessly: the last
-  // 5 s glide back into that frame's hold (ai_research wedding README 3.23-3.24). The web copy has a keyframe exactly
-  // there, so the jump back is a quick seek; it is made while the last frame shows (requestVideoFrameCallback), so
-  // that frame is not held; `ended` as the fallback. 2.001 lies inside frame 60 (2.0000-2.0333 s).
+  // the dance video (v_3, 2026-12-18: the 31.33 s AI tango, its 8.3 s opening played in 5 s; v_2's 2 s was "not
+  // good"): its curtains open and the camera travels in once, then frame 150 (5.0 s, the dance's first step) to the
+  // end loops seamlessly: the last 5 s glide back into that frame's hold (ai_research wedding README 3.23-3.25). The
+  // web copy has a keyframe exactly there, so the jump back is a quick seek; it is made while the last frame shows
+  // (requestVideoFrameCallback), so that frame is not held; `ended` as the fallback. 5.001 lies inside frame 150.
   const dance = $("#stOpen");
-  const LOOP_FROM = 2.001;
+  const LOOP_FROM = 5.001;
   const loopBack = () => { dance.currentTime = LOOP_FROM; dance.play().catch(() => {}); unlock(); };
   dance.addEventListener("ended", loopBack);
   if ("requestVideoFrameCallback" in HTMLVideoElement.prototype) {
@@ -235,7 +235,7 @@
     if (reduced) setTimeout(unlock, 500);
   }
   // v_2 (2026-12-18, user: "add one counter, after 25-30 seconds they can scroll ... we have to let them watch the
-  // video and let them know scroll below too"): the page stays put while the dance plays through once (28 s), with a
+  // video and let them know scroll below too"): the page stays put while the dance plays through once (31 s), with a
   // ring at the bottom counting down; when the dance loops for the first time the "Scroll" hint takes its place and
   // the page starts bouncing. The count runs on the video's own clock (it waits while the video buffers); scrolling
   // opens anyway 40 s after the curtains, for slow connections. (Before: 9.5 s after the names began.)
@@ -244,7 +244,7 @@
   const ARC = 100.53;                             // 2 pi r, r = 16
   function tick() {
     if (unlocked || !opened) return;
-    const total = dance.duration || 28.33;
+    const total = dance.duration || 31.33;
     const left = Math.max(0, total - dance.currentTime);
     countN.textContent = Math.max(1, Math.ceil(left));
     arc.style.strokeDashoffset = (ARC * (1 - left / total)).toFixed(2);
