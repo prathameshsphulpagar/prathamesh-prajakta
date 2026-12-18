@@ -314,14 +314,7 @@ dialog .link { display: block; margin: 12px auto 0; color: var(--ink); }
 .stage .st-open { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #120103; }
 /* the camera move is in the video now (no CSS zoom) */
 .stage .dust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; }
-/* the closed velvet (also a Blender still) parts in two halves */
-.curtain-half { position: absolute; top: 0; bottom: 0; width: 50.4%; background: #3a0508 url("../assets/img/stage_closed.jpg") no-repeat;
-  background-size: 200% 100%; will-change: transform;
-  transition: transform 3.6s cubic-bezier(.6, .04, .22, 1), filter 3.6s; }
-.curtain-half.left { left: 0; background-position: 0 50%; transform-origin: 0 50%; }
-.curtain-half.right { right: 0; background-position: 100% 50%; transform-origin: 100% 50%; }
-.stage.opened .curtain-half.left { transform: translateX(-102%) scaleX(.6); filter: brightness(.55); }
-.stage.opened .curtain-half.right { transform: translateX(102%) scaleX(.6); filter: brightness(.55); }
+/* (2026-12-18: the two CSS velvet halves are gone: the tango video opens its own curtains, made from that velvet) */
 /* swipe hint on the glitter card */
 .g-swipe { position: relative; width: 2px; height: 7cqh; margin: 2.2cqh auto 0; background: rgba(246, 210, 140, .25); overflow: hidden; }
 .g-swipe i { position: absolute; left: -3px; width: 8px; height: 8px; border-radius: 50%; background: #f6d28c;

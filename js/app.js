@@ -211,10 +211,22 @@
     setTimeout(() => { glitterEl.hidden = true; }, 1300);
   };
 
-  // the dance video: the camera travels in once (0-4 s), then frames 4-16 s loop seamlessly (the dance is cyclic)
+  // the dance video (2026-12-18, the 34.67 s AI tango): its curtains open and the camera travels in once, then frame
+  // 250 (8.333 s, the dance's first step) to the end loops seamlessly: the last 5 s glide back into that frame's hold
+  // (ai_research wedding README 3.23). The web copy has a keyframe exactly there, so the jump back is a quick seek;
+  // it is made while the last frame shows (requestVideoFrameCallback), so that frame is not held; `ended` as the
+  // fallback. 8.334 lies inside frame 250 (8.3333-8.3667 s).
   const dance = $("#stOpen");
-  const LOOP_FROM = 4.0;
-  dance.addEventListener("ended", () => { dance.currentTime = LOOP_FROM; dance.play().catch(() => {}); });
+  const LOOP_FROM = 8.334;
+  const loopBack = () => { dance.currentTime = LOOP_FROM; dance.play().catch(() => {}); };
+  dance.addEventListener("ended", loopBack);
+  if ("requestVideoFrameCallback" in HTMLVideoElement.prototype) {
+    const watch = (now, meta) => {
+      if (dance.duration && meta.mediaTime >= dance.duration - 0.05) loopBack();
+      dance.requestVideoFrameCallback(watch);
+    };
+    dance.requestVideoFrameCallback(watch);
+  }
   // The names are written on the waltz's bar lines (every 1.5 s of video time: 1.0, 2.5, 4.0 ... s, see style.css),
   // so they wait for the video to really play; on slow data they start after 2 s anyway, over the poster.
   function writeNames() {
