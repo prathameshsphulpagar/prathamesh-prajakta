@@ -390,3 +390,8 @@ dialog .link { display: block; margin: 12px auto 0; color: var(--ink); }
 .sound .slash { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; opacity: 0; transition: opacity .3s; }
 .sound.off .note { opacity: .5; }
 .sound.off .slash { opacity: 1; }
+
+/* 2026-12-18: the 5 s varmala film (16:9) in a thin gold frame */
+.film-frame{width:min(92vw,760px);margin:1.2rem auto 0;padding:5px;border-radius:10px;
+  background:linear-gradient(135deg,#fff1c1,#e2ad4c 45%,#8a5a1c);box-shadow:0 10px 28px rgba(60,30,10,.35)}
+.film-frame video{display:block;width:100%;aspect-ratio:16/9;border-radius:6px;background:#000;object-fit:cover}
