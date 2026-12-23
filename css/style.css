@@ -26,7 +26,7 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: #120103; color: var(--soft); font-family: var(--serif); font-weight: 500;
        font-size: 18px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
 body.locked { overflow: hidden; }
-main { width: var(--col); margin: 0 auto; background: var(--oxblood); box-shadow: 0 0 60px #000; overflow: hidden; }
+main { width: var(--col); margin: 0 auto; background: var(--oxblood); box-shadow: 0 0 60px #000; overflow: hidden; overflow: clip; }
 h1, h2, h3, h4, p { margin: 0; font-weight: inherit; }
 .script { font-family: var(--script); font-weight: 400; }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -160,7 +160,9 @@ a { color: inherit; }
    Safari on iPhone"): smaller paddings, in svh: iOS Safari takes vh from the screen with its bars folded away, so they
    came out larger there than anywhere else (131-148 px between sections on the iPhone 16, now 55-94 px) */
 .sec { position: relative; padding: clamp(40px, 6vh, 64px) 22px clamp(32px, 5vh, 56px); overflow: hidden;
-  padding: clamp(40px, 6svh, 64px) 22px clamp(32px, 5svh, 56px); }
+  padding: clamp(40px, 6svh, 64px) 22px clamp(32px, 5svh, 56px); overflow: clip; }
+/* (v_4.2: main and the sections clip with overflow: clip where the browser has it: overflow: hidden would make each of
+   them the scroll container of anything sticky inside, so the Save the date calendar could never stay pinned) */
 .sec.short { min-height: 0; padding-top: 70px; padding-bottom: 70px; }
 .title { font-size: clamp(44px, 13.5vw, 54px); text-align: center; line-height: 1.1; }
 .sub { text-align: center; font-style: italic; font-size: 19px; opacity: .92; margin-top: 4px; }
@@ -264,25 +266,27 @@ a { color: inherit; }
 
 /* ---------------------------------------------------------------- 3. save the date */
 #dates { text-align: center; }
+/* v_4.2 (Apple-style, scroll-scrubbed): #calTrack is the calendar's stretch of the page, the pinned block plus 150 % of
+   the screen; #calSticky (the title and the calendar) stays in the middle of the screen while the guest scrolls through
+   it, and app.js turns the pages from the scroll position. Only where app.js finds sticky and overflow: clip (.scrub);
+   --calH is the pinned block's measured height */
+#dates.scrub .cal-track { height: calc(var(--calH, 520px) + 150vh); height: calc(var(--calH, 520px) + 150svh); }
+#dates.scrub .cal-sticky { position: -webkit-sticky; position: sticky; top: max(8px, calc(50vh - var(--calH, 520px) / 2));
+  top: max(8px, calc(50svh - var(--calH, 520px) / 2)); }
 .calendar-wrap { position: relative; width: min(84vw, 360px); margin: 30px auto 0; }
 .pearls { position: absolute; left: -26px; top: 70px; width: 60px; height: 260px; z-index: 3; overflow: visible;
   filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .5)); }
-.calendar { position: relative; padding: 34px 14px 14px; border-radius: 6px; background: #1a0204; border: 2px solid var(--gold);
-  perspective: 900px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.calendar { position: relative; padding: 34px 14px 14px; border-radius: 6px; background: #1a0204; border: 2px solid var(--gold); }
 .cal-head { position: absolute; top: 8px; left: 0; right: 0; font-size: 13px; letter-spacing: .5em; color: var(--gold); font-weight: 700; }
-.cal-pages { position: relative; height: 330px; }
+/* the depth for the turning pages sits on their own parent: on .calendar (one level up) it never reached them, and
+   the pages squashed flat instead of lifting */
+.cal-pages { position: relative; height: 330px; -webkit-perspective: 900px; perspective: 900px; }
+/* the pages turn up about their top edge; app.js sets each one's angle from the scroll position (no transitions: the
+   scroll is the clock). The page layers exist while the calendar is near (.near), not created mid-scroll; the calendar
+   fades in without sliding, so its pages never move twice at once */
 .page { position: absolute; inset: 0; border-radius: 2px; padding: 18px 12px; color: #3a2414; transform-origin: 50% 0;
-  transition: transform 1s cubic-bezier(.3, 0, .6, .5), opacity .35s .65s; -webkit-backface-visibility: hidden;
-  backface-visibility: hidden; box-shadow: inset 0 0 30px rgba(160, 120, 60, .15); }
-.page.flip { transform: rotateX(-105deg); opacity: 0; }
-/* v_4.2 fix (fast scrolling on the iPhone): app.js turns one page at a time, only on screen. The page layers are made
-   ready while the calendar is near (.near), not in the middle of a momentum scroll; a page turned while the calendar
-   was scrolled past turns at once (.instant); a turned page stops painting (.gone). The turn starts visibly (the old
-   curve held a page nearly still for 0.4 s and then whipped it away), and the calendar fades in without sliding, so
-   its pages never move twice at once */
-.calendar.near .page:not(.gone) { will-change: transform, opacity; }
-.page.instant { transition: none; }
-.page.gone { visibility: hidden; }
+  -webkit-backface-visibility: hidden; backface-visibility: hidden; box-shadow: inset 0 0 30px rgba(160, 120, 60, .15); }
+.calendar.near .page { will-change: transform, opacity; }
 .calendar-wrap.reveal { transform: none; transition: opacity .6s ease; }
 .page h3 { font-size: 36px; font-weight: 600; line-height: 1; }
 .page .yr { font-size: 13px; letter-spacing: .5em; color: #8a6a3a; font-weight: 700; margin: 6px 0 12px; }
@@ -290,9 +294,7 @@ a { color: inherit; }
 .grid .wd { font-size: 12px; font-weight: 700; color: #9a7a4a; }
 .grid .d { position: relative; height: 30px; line-height: 30px; }
 .grid .d svg { position: absolute; left: 50%; top: 50%; width: 46px; height: 38px; transform: translate(-50%, -50%) rotate(-8deg); overflow: visible; }
-.grid .d path { fill: none; stroke: #b0182a; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 140; stroke-dashoffset: 140;
-  transition: stroke-dashoffset .9s ease-in-out; }
-.grid .d.draw path { stroke-dashoffset: 0; }
+.grid .d path { fill: none; stroke: #b0182a; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 140; stroke-dashoffset: 140; }
 
 /* ---------------------------------------------------------------- 4. timeline */
 #schedule { padding-top: calc(22px + clamp(40px, 6vh, 64px)); padding-top: calc(22px + clamp(40px, 6svh, 64px)); }   /* the lace + the rhythm */
@@ -483,7 +485,4 @@ dialog .link { display: block; margin: 12px auto 0; color: var(--ink); }
   html { scroll-behavior: auto; }
   .reveal, .timeline li { transition: none; }
   .scroll-hint.on i, .scroll-hint i::before, .g-swipe i, .env-heart, #venueArch, .sound.on.ask, .cd-flip.tick { animation: none; }
-  .page { transition: opacity .35s; }             /* v_4.2: the calendar's pages fade instead of turning */
-  .page.flip { transform: none; }
-  .grid .d path { transition: none; }
 }

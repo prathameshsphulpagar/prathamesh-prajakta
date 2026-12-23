@@ -475,64 +475,83 @@
     pg.innerHTML = `<h3>${m.toLocaleString("en-GB", { month: "long" })}</h3><p class="yr">${m.getFullYear()}</p><div class="grid">${cells}</div>`;
     pagesEl.appendChild(pg);
   });
-  // "Turn the pages to our day": December and January turn up one after the other, then the wedding month's dates are
-  // circled; a tap (or Enter) turns the next page, and the wedding month never turns away.
-  // v_4.2 fix (user: "when I scroll quickly, the calendar does not move or settle properly ... gets stuck, jumps"): v_4
-  // turned pages from every scroll event, a 1.4 s timer and taps at once, so a real scroll turned two pages together,
-  // often while the calendar was still fading in or already off screen (a guest coming back found a still February).
-  // Now one queue turns one page at a time with a rest between, only while the calendar is mostly on screen (an
-  // IntersectionObserver, no work on scroll events); scrolled past unfinished, it settles on February without
-  // animation; scrolling back up pauses it; the circles are drawn when the wedding month is seen.
-  const calEl = $("#calendar");
+  // "Turn the pages to our day". v_4.2 (2026-12-23, user: "Implement Apple-Style Scroll-Driven Calendar Animation ...
+  // it should feel like I am controlling a video using the scroll wheel"): the calendar has its own stretch of the page
+  // (#calTrack). While the guest scrolls through it, the title and the calendar stay pinned in the middle of the screen
+  // (position: sticky, style.css) and the scroll position itself turns the pages: December lifts away, then January,
+  // then the wedding dates are circled; scrolling up plays it backwards. Before this the pages turned by themselves in
+  // timed 1 s animations, started when the calendar came into view: at their own pace whatever the scroll did, the
+  // calendar scrolling away mid-turn, nothing undone by scrolling back. Now each frame reads the scroll progress once and
+  // eases toward it (no CSS transitions, no timers, nothing to tap). Without sticky and overflow: clip (old browsers),
+  // or when the pinned block would not fit the screen, the same progress follows the calendar across the screen; with
+  // reduced motion it simply shows the wedding month, dates circled.
+  const calEl = $("#calendar"), track = $("#calTrack"), stickyEl = $("#calSticky"), datesEl = $("#dates");
   const pages = $$(".page", pagesEl).reverse();          // top page first: December, January, February
-  const LAST = pages.length - 1;
-  const FLIP_MS = reduced ? 350 : 1000, REST_MS = 250, FIRST_MS = 600;
-  let turned = 0, want = 0, busy = false, seen = false, past = false, auto = false, startT = 0, drawn = false;
-  function pump() {
-    if (busy) return;
-    if (past && turned < LAST) settle();          // scrolled past while a page was turning: settle once it is done
-    if (!seen || turned >= want) { drawCircles(); return; }
-    busy = true;
-    const pg = pages[turned++];
-    pg.classList.add("flip");
-    setTimeout(() => {
-      pg.classList.add("gone");                   // turned away: nothing left to paint
-      setTimeout(() => { busy = false; pump(); }, REST_MS);
-    }, FLIP_MS);
+  const turning = pages.slice(0, -1);                     // the wedding month never turns away
+  const circles = $$(".d.mark path", pagesEl);
+  const TURN_END = 0.84;                                  // the pages turn over 84 % of the stretch, then the circles
+  const clamp01 = (x) => Math.min(1, Math.max(0, x));
+  const smooth = (t) => t * t * (3 - 2 * t);
+  const canPin = !reduced && !!window.CSS && CSS.supports("position", "sticky") && CSS.supports("overflow", "clip");
+  let pinned = false, stickyH = 0, stickyTop = 0;
+  function calMeasure() {
+    stickyH = stickyEl.offsetHeight;
+    datesEl.style.setProperty("--calH", stickyH + "px");
+    pinned = canPin && stickyH <= document.documentElement.clientHeight * 0.92;
+    datesEl.classList.toggle("scrub", pinned);
+    stickyTop = pinned ? parseFloat(getComputedStyle(stickyEl).top) || 0 : 0;
   }
-  const ask = (n) => { want = Math.max(want, Math.min(LAST, n)); pump(); };
-  function drawCircles() {
-    if (drawn || busy || !seen || turned < LAST) return;
-    drawn = true;
-    $$(".d.mark", pagesEl).forEach((d, k) => setTimeout(() => d.classList.add("draw"), (reduced ? 0 : 250) + k * 700));
-  }
-  function settle() {                             // scrolled past unfinished: February at once, nobody is watching
-    clearTimeout(startT);
-    startT = 0;
-    pages.slice(turned, LAST).forEach((pg) => pg.classList.add("instant", "flip", "gone"));
-    turned = want = LAST;
-    auto = true;
-  }
-  new IntersectionObserver((entries) => {
-    const e = entries[entries.length - 1];
-    const above = e.boundingClientRect.top < (e.rootBounds ? e.rootBounds.top : 0);
-    seen = e.isIntersecting && e.intersectionRatio >= 0.55;      // a sliver at the screen's edge is not "seen"
-    past = !e.isIntersecting && above;
-    if (seen) {
-      if (!auto && !startT) startT = setTimeout(() => { startT = 0; auto = true; ask(LAST); }, FIRST_MS);   // after its fade
-      pump();
-    } else {
-      if (startT) { clearTimeout(startT); startT = 0; }
-      if (past && turned < LAST && !busy) settle();
+  function calProgress() {
+    if (pinned) {
+      const r = track.getBoundingClientRect();
+      return clamp01((stickyTop - r.top) / Math.max(1, r.height - stickyH));
     }
-  }, { threshold: [0, 0.55] }).observe(calEl);
-  const tapCalendar = () => ask(turned + 1);
-  calEl.addEventListener("click", tapCalendar);
-  calEl.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tapCalendar(); } });
-  // the page layers exist before a page turns (not created mid-scroll), and only while the calendar is near
-  new IntersectionObserver((entries) => {
-    calEl.classList.toggle("near", entries[entries.length - 1].isIntersecting);
-  }, { rootMargin: "60% 0px" }).observe(calEl);
+    const r = calEl.getBoundingClientRect(), vh = document.documentElement.clientHeight;
+    return clamp01((vh * 0.8 - r.top) / (vh * 0.6));      // unpinned: from its top at 80 % of the screen to 20 %
+  }
+  let calShown = -1;
+  function calRender(p) {
+    if (Math.abs(p - calShown) < 0.0002) return;
+    calShown = p;
+    const n = turning.length, m = circles.length;
+    turning.forEach((pg, i) => {                          // page i turns over its own share of the stretch
+      const t = smooth(clamp01((p / TURN_END) * n - i));
+      pg.style.transform = t > 0 ? "rotateX(" + (-100 * t).toFixed(2) + "deg)" : "";
+      pg.style.opacity = t > 0.82 ? ((1 - t) / 0.18).toFixed(3) : "";
+      pg.style.visibility = t >= 1 ? "hidden" : "";
+    });
+    const d = clamp01((p - TURN_END) / (1 - TURN_END));
+    circles.forEach((c, k) => {                           // the circles overlap a little, one after the other
+      const t = smooth(clamp01((d - k / (m + 1)) / (2 / (m + 1))));
+      c.style.strokeDashoffset = (140 * (1 - t)).toFixed(1);
+    });
+  }
+  // one frame loop, only while scrolling near the calendar: it eases toward the scroll position (a time constant of
+  // 90 ms smooths a mouse wheel's steps without lagging a finger) and stops once it has arrived
+  let calCur = -1, calRaf = 0, calT = 0, calNear = false;
+  function calFrame(now) {
+    const goal = calProgress();
+    const dt = calT ? Math.min(64, now - calT) : 16;
+    calT = now;
+    calCur = calCur < 0 ? goal : calCur + (goal - calCur) * (1 - Math.exp(-dt / 90));
+    if (Math.abs(goal - calCur) < 0.0008) calCur = goal;
+    calRender(calCur);
+    calRaf = calCur !== goal ? requestAnimationFrame(calFrame) : 0;
+    if (!calRaf) calT = 0;
+  }
+  const calKick = () => { if (calNear && !calRaf) calRaf = requestAnimationFrame(calFrame); };
+  if (reduced) calRender(1);
+  else {
+    calMeasure();
+    addEventListener("scroll", calKick, { passive: true });
+    addEventListener("resize", () => { calMeasure(); calKick(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { calMeasure(); calKick(); });
+    new IntersectionObserver((entries) => {
+      calNear = entries[entries.length - 1].isIntersecting;
+      calEl.classList.toggle("near", calNear);               // the page layers exist before the guest gets there
+      calKick();
+    }, { rootMargin: "60% 0px" }).observe(track);
+  }
   // a string of pearls hanging beside the calendar
   (() => {
     let svg = "";
