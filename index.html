@@ -14,7 +14,7 @@
   <!-- v_4: the two fonts the glitter card is written in, fetched with the page (WOFF2 subsets, 100 KB together) -->
   <link rel="preload" href="assets/fonts/GreatVibes-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/CormorantGaramond-Italic-VF.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=66f3eeed">
+  <link rel="stylesheet" href="css/style.css?v=fb164774">
 </head>
 <body>
   <main id="app">
@@ -134,15 +134,19 @@
     <!-- ============ 3. save the date: turn the calendar pages ============ -->
     <section id="dates" class="sec wine" aria-label="Save the date">
       <!-- v_4.2: the calendar's own stretch of the page: while the guest scrolls through it, the title and the calendar
-           stay pinned in the middle of the screen and the scroll turns the pages (app.js, style.css #calTrack) -->
+           stay pinned on screen and the scroll turns the pages (app.js, style.css #calTrack). The look (2026-12-23):
+           wine velvet behind a ring-bound wall calendar, a painting on each month (Agnes AI, web/make_calendar_art.py) -->
       <div class="cal-track" id="calTrack">
         <div class="cal-sticky" id="calSticky">
-          <h2 class="title script reveal" data-k="save_title"></h2>
-          <p class="sub reveal" data-k="save_sub"></p>
-          <div class="calendar-wrap reveal">
-            <svg class="pearls" id="pearls" viewBox="0 0 60 260" aria-hidden="true"></svg>
-            <div class="calendar" id="calendar">
-              <div class="cal-head" data-k="monogram"></div>
+          <div class="cal-backdrop" id="calBackdrop" aria-hidden="true"></div>
+          <div class="cal-stage" id="calStage">
+            <h2 class="title script reveal" data-k="save_title"></h2>
+            <p class="sub reveal" data-k="save_sub"></p>
+            <div class="calendar-wrap reveal">
+              <svg class="pearls" id="pearls" viewBox="0 0 60 260" aria-hidden="true"></svg>
+              <div class="calendar" id="calendar">
+                <div class="cal-rings" id="calRings" aria-hidden="true"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -253,6 +257,6 @@
   <!-- v_4: deferred: fetched alongside the page, run (in this order) once it is parsed -->
   <script src="js/details.js?v=cd37579e" defer></script>
   <script src="js/music.js?v=778b2698" defer></script>
-  <script src="js/app.js?v=c56dce75" defer></script>
+  <script src="js/app.js?v=57f060f1" defer></script>
 </body>
 </html>

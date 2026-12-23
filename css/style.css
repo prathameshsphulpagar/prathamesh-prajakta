@@ -266,35 +266,83 @@ a { color: inherit; }
 
 /* ---------------------------------------------------------------- 3. save the date */
 #dates { text-align: center; }
-/* v_4.2 (Apple-style, scroll-scrubbed): #calTrack is the calendar's stretch of the page, the pinned block plus 150 % of
-   the screen; #calSticky (the title and the calendar) stays in the middle of the screen while the guest scrolls through
-   it, and app.js turns the pages from the scroll position. Only where app.js finds sticky and overflow: clip (.scrub);
-   --calH is the pinned block's measured height */
-#dates.scrub .cal-track { height: calc(var(--calH, 520px) + 150vh); height: calc(var(--calH, 520px) + 150svh); }
-#dates.scrub .cal-sticky { position: -webkit-sticky; position: sticky; top: max(8px, calc(50vh - var(--calH, 520px) / 2));
-  top: max(8px, calc(50svh - var(--calH, 520px) / 2)); }
-.calendar-wrap { position: relative; width: min(84vw, 360px); margin: 30px auto 0; }
-.pearls { position: absolute; left: -26px; top: 70px; width: 60px; height: 260px; z-index: 3; overflow: visible;
-  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .5)); }
-.calendar { position: relative; padding: 34px 14px 14px; border-radius: 6px; background: #1a0204; border: 2px solid var(--gold); }
-.cal-head { position: absolute; top: 8px; left: 0; right: 0; font-size: 13px; letter-spacing: .5em; color: var(--gold); font-weight: 700; }
-/* the depth for the turning pages sits on their own parent: on .calendar (one level up) it never reached them, and
-   the pages squashed flat instead of lifting */
-.cal-pages { position: relative; height: 330px; -webkit-perspective: 900px; perspective: 900px; }
-/* the pages turn up about their top edge; app.js sets each one's angle from the scroll position (no transitions: the
-   scroll is the clock). The page layers exist while the calendar is near (.near), not created mid-scroll; the calendar
-   fades in without sliding, so its pages never move twice at once */
-.page { position: absolute; inset: 0; border-radius: 2px; padding: 18px 12px; color: #3a2414; transform-origin: 50% 0;
-  -webkit-backface-visibility: hidden; backface-visibility: hidden; box-shadow: inset 0 0 30px rgba(160, 120, 60, .15); }
-.calendar.near .page { will-change: transform, opacity; }
+/* v_4.2 (Apple-style, scroll-scrubbed): #calTrack is the calendar's stretch of the page, a screen plus 170 % of one;
+   #calSticky (wine velvet, the title and the calendar) fills the screen and stays pinned while the guest scrolls
+   through it, and app.js turns the pages from the scroll position. Only where app.js finds sticky and overflow: clip
+   and the calendar fits the screen (.scrub) */
+#dates.scrub .cal-track { height: 270vh; height: 270svh; }
+#dates.scrub .cal-sticky { position: -webkit-sticky; position: sticky; top: 0; min-height: 100vh; min-height: 100svh;
+  display: flex; flex-direction: column; justify-content: center; padding-bottom: 52px; }   /* clear of the Reply button */
+.cal-sticky { position: relative; margin: 0 -22px; padding: 0 22px; }
+/* the Agnes velvet, recoloured to the site's wine and gold, fading into the section above and below */
+.cal-backdrop { position: absolute; inset: 0; pointer-events: none; background: 50% 0 / cover no-repeat;
+  -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
+#dates.art .cal-backdrop { background-image: url("../assets/img/cal/backdrop.webp"); }
+.cal-stage { position: relative; padding: 2vh 0; padding: 2svh 0; }
+/* the calendar scales with --cw, its width: the column, and on short screens the height left for it */
+.calendar-wrap { --cw: min(86vw, 340px, max(240px, calc((95vh - 180px) / 1.36)));
+  --cw: min(86vw, 340px, max(240px, calc((95svh - 180px) / 1.36)));   /* never below 240 px: a shorter screen scrolls it */
+  --ph: calc(var(--cw) * 1.18); position: relative; width: var(--cw); margin: calc(var(--cw) * .09) auto 0; }
 .calendar-wrap.reveal { transform: none; transition: opacity .6s ease; }
-.page h3 { font-size: 36px; font-weight: 600; line-height: 1; }
-.page .yr { font-size: 13px; letter-spacing: .5em; color: #8a6a3a; font-weight: 700; margin: 6px 0 12px; }
-.grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 6px; font-size: 17px; }
-.grid .wd { font-size: 12px; font-weight: 700; color: #9a7a4a; }
-.grid .d { position: relative; height: 30px; line-height: 30px; }
-.grid .d svg { position: absolute; left: 50%; top: 50%; width: 46px; height: 38px; transform: translate(-50%, -50%) rotate(-8deg); overflow: visible; }
-.grid .d path { fill: none; stroke: #b0182a; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 140; stroke-dashoffset: 140; }
+.pearls { position: absolute; left: -26px; top: calc(var(--cw) * .3); width: 60px; height: calc(var(--cw) * .78); z-index: 60;
+  overflow: visible; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .5)); }
+/* the board: lacquered wine-black, a double gold frame, a deep shadow and a faint gold glow */
+.calendar { position: relative; z-index: 1; padding: calc(var(--cw) * .085) calc(var(--cw) * .035) calc(var(--cw) * .05);
+  border-radius: 8px; border: 2px solid var(--gold); background: radial-gradient(120% 70% at 50% 0, #3c070c, #1a0204 70%);
+  box-shadow: inset 0 0 0 4px #1a0204, inset 0 0 0 5px rgba(236, 212, 154, .5), 0 24px 40px -12px rgba(0, 0, 0, .8),
+    0 0 50px rgba(201, 161, 90, .14); }
+/* the pages hang on gold binder rings. The depth sits on the pages' own parent (on .calendar it never reached them) */
+.cal-pages { position: relative; height: var(--ph); -webkit-perspective: calc(var(--cw) * 3.4); perspective: calc(var(--cw) * 3.4); }
+.cal-pages::after { content: ""; position: absolute; left: 1.5%; right: 1.5%; bottom: -5px; height: 5px; border-radius: 0 0 3px 3px;
+  background: repeating-linear-gradient(#efe4cf 0 1px, #b39d77 1px 2px); }            /* the pad's edge under the pages */
+.cal-rings, .holes { position: absolute; left: 7%; right: 7%; display: flex; justify-content: space-between; pointer-events: none; }
+.cal-rings { top: calc(var(--cw) * -.065); height: calc(var(--cw) * .115); z-index: 50; }
+.cal-rings i, .holes i { position: relative; width: calc(var(--cw) * .032); }
+.cal-rings i::before { content: ""; position: absolute; left: 18%; right: 18%; top: 0; bottom: 0; border-radius: 99px;
+  background: linear-gradient(90deg, #6a4614, #f6dea0 38%, #c9a15a 60%, #5a3a10); box-shadow: 0 2px 2px rgba(0, 0, 0, .55); }
+.holes { top: calc(var(--cw) * .022); height: calc(var(--cw) * .03); }
+.holes i { border-radius: 50%; background: radial-gradient(closest-side, #1a0204 62%, rgba(26, 2, 4, .35) 80%, transparent); }
+/* a page: two segments bending at 46 % of its height (the lower one curls as it lifts), each with a front (its share of
+   the page, .pc) and a paper back. app.js sets the angles, shades and fades from the scroll (no transitions: the scroll
+   is the clock); the fade goes on the faces, as opacity on a 3D page would flatten its curl */
+.page { position: absolute; inset: 0; transform-origin: 50% 0; -webkit-transform-style: preserve-3d; transform-style: preserve-3d; }
+.seg { position: absolute; left: 0; right: 0; -webkit-transform-style: preserve-3d; transform-style: preserve-3d; }
+.seg.s1 { top: 0; height: 46%; }
+.seg.s2 { top: 46%; bottom: 0; transform-origin: 50% 0; }
+.face { position: absolute; inset: 0; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  opacity: var(--o, 1); }
+.s1 > .face { border-radius: 3px 3px 0 0; }
+.s2 > .face { border-radius: 0 0 3px 3px; }
+.page.last > .face { border-radius: 3px; }
+.face.back { transform: rotateX(180deg); background: linear-gradient(180deg, #eadfca, #d8c8a6); }
+.calendar.near .page, .calendar.near .s2 { will-change: transform; }
+.pc { position: absolute; left: 0; right: 0; top: 0; height: var(--ph); color: #3a2414;
+  padding: calc(var(--cw) * .075) calc(var(--cw) * .04) 0;
+  background: radial-gradient(120% 60% at 20% 10%, #fbf7ef 0, transparent 60%), radial-gradient(90% 50% at 90% 70%, #efe4d0 0, transparent 70%), var(--ivory);
+  box-shadow: inset 0 0 calc(var(--cw) * .09) rgba(160, 120, 60, .2); }
+.s2 .pc { top: calc(var(--ph) * -.46); }
+.shade, .sheen, .sweep { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+.shade { background: linear-gradient(180deg, rgba(70, 35, 10, .25), rgba(50, 20, 5, .6)); }
+.sheen { background: linear-gradient(180deg, rgba(255, 246, 225, .75), rgba(255, 246, 225, 0) 22%); }
+.sweep { opacity: 1; transform: translateX(-120%);
+  background: linear-gradient(105deg, transparent 36%, rgba(255, 228, 160, .5) 50%, transparent 64%); }
+/* the shadow a lifting page throws on the one under it */
+.cast { position: absolute; inset: 0; pointer-events: none; opacity: 0; transform-origin: 50% 0; border-radius: 3px;
+  background: linear-gradient(180deg, rgba(30, 10, 4, .55), rgba(30, 10, 4, .2) 45%, transparent 85%); }
+.art { width: 100%; aspect-ratio: 2.1; height: auto; margin: 0 auto calc(var(--cw) * .012); background: 50% 50% / contain no-repeat; }
+.pc h3 { font-size: calc(var(--cw) * .095); font-weight: 600; line-height: 1; color: #3a2414; }
+.pc .yr { font-size: calc(var(--cw) * .036); letter-spacing: .5em; color: #8a6a3a; font-weight: 700; margin: calc(var(--cw) * .012) 0 calc(var(--cw) * .026); }
+.grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: calc(var(--cw) * .006); font-size: calc(var(--cw) * .05); }
+.grid .wd { font-size: calc(var(--cw) * .034); font-weight: 700; color: #9a7a4a; }
+.grid .su { color: var(--ruby); }                                  /* Sundays in red, as on the calendars at home */
+.grid .d { position: relative; z-index: 0; height: calc(var(--cw) * .072); line-height: calc(var(--cw) * .072); }
+.grid .d svg { position: absolute; left: 50%; top: 50%; width: calc(var(--cw) * .135); height: calc(var(--cw) * .112);
+  transform: translate(-50%, -50%) rotate(-8deg); overflow: visible; }
+.grid .d path { fill: none; stroke: #b0182a; stroke-width: 2.8; stroke-linecap: round; stroke-dasharray: 140; stroke-dashoffset: 140;
+  visibility: hidden; }
+.grid .glow { position: absolute; z-index: -1; left: 50%; top: 50%; width: calc(var(--cw) * .2); height: calc(var(--cw) * .2);
+  transform: translate(-50%, -50%); border-radius: 50%; opacity: 0; background: radial-gradient(closest-side, rgba(236, 190, 90, .6), transparent); }
 
 /* ---------------------------------------------------------------- 4. timeline */
 #schedule { padding-top: calc(22px + clamp(40px, 6vh, 64px)); padding-top: calc(22px + clamp(40px, 6svh, 64px)); }   /* the lace + the rhythm */

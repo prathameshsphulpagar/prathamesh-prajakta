@@ -454,57 +454,76 @@
   $("#replay").addEventListener("click", () => { scrollTo(0, 0); location.reload(); });
 
   // ------------------------------------------------------------------ calendar card (flip to the wedding month)
+  // A ring-bound wall calendar (2026-12-23 look, user: "improve this page graphics take the help from agnes", "remove
+  // the p&p", "make sure it matches the vibe"): each month carries a painting made with Agnes AI (the promise, the
+  // preparations, the wedding; web/make_calendar_art.py), Sundays in red. A page that turns is two segments, bending at
+  // SPLIT, each with its share of the page in front and paper behind; the wedding month is one plain sheet.
   const evDates = D.days.map((d) => new Date(d.date + "T00:00:00"));
   const target = evDates[0];
   const pagesEl = document.createElement("div");
   pagesEl.className = "cal-pages";
   $("#calendar").appendChild(pagesEl);
+  const RINGS = 9, SPLIT = 0.46, ART = ["dec", "jan", "feb"];
+  const ringsEl = $("#calRings");
+  ringsEl.className = "cal-rings";
+  ringsEl.innerHTML = "<i></i>".repeat(RINGS);
   const months = [-2, -1, 0].map((k) => new Date(target.getFullYear(), target.getMonth() + k, 1));
-  months.reverse().forEach((m, i) => {        // wedding month at the bottom of the stack
-    const pg = document.createElement("div");
-    pg.className = "page paper";
-    pg.style.zIndex = i + 1;
-    const first = (m.getDay() + 6) % 7;          // Monday first
+  const built = months.map((m, i) => {                     // December, January, February
+    const first = (m.getDay() + 6) % 7;                    // Monday first
     const nd = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
-    let cells = "MTWTFSS".split("").map((c) => `<span class="wd">${c}</span>`).join("");
+    let cells = "MTWTFSS".split("").map((c, k) => `<span class="wd${k === 6 ? " su" : ""}">${c}</span>`).join("");
     for (let k = 0; k < first; k++) cells += "<span></span>";
     for (let d = 1; d <= nd; d++) {
       const mark = evDates.some((e) => e.getFullYear() === m.getFullYear() && e.getMonth() === m.getMonth() && e.getDate() === d);
-      cells += `<span class="d${mark ? " mark" : ""}">${d}${mark ? '<svg viewBox="0 0 46 38"><path pathLength="140" d="M30 5C18 1 4 7 4 19s12 16 22 15 17-7 16-16S33 3 22 4"/></svg>' : ""}</span>`;
+      const su = (first + d - 1) % 7 === 6 ? " su" : "";
+      cells += `<span class="d${su}${mark ? " mark" : ""}">${mark ? '<i class="glow"></i>' : ""}${d}${mark ? '<svg viewBox="0 0 46 38"><path pathLength="140" d="M30 5C18 1 4 7 4 19s12 16 22 15 17-7 16-16S33 3 22 4"/></svg>' : ""}</span>`;
     }
-    pg.innerHTML = `<h3>${m.toLocaleString("en-GB", { month: "long" })}</h3><p class="yr">${m.getFullYear()}</p><div class="grid">${cells}</div>`;
+    const pc = `<div class="pc"><div class="holes">${"<i></i>".repeat(RINGS)}</div><div class="art" data-art="${ART[i]}"></div>` +
+      `<h3>${m.toLocaleString("en-GB", { month: "long" })}</h3><p class="yr">${m.getFullYear()}</p><div class="grid">${cells}</div></div>`;
+    const pg = document.createElement("div");
+    const last = i === months.length - 1;
+    pg.className = "page" + (last ? " last" : "");
+    pg.style.zIndex = 10 * (months.length - i);            // December on top
+    pg.innerHTML = last ? `<div class="face front">${pc.replace('<div class="pc">', '<div class="pc"><i class="sweep"></i>')}</div>`
+      : `<div class="seg s1"><div class="face front">${pc}<i class="shade"></i></div><div class="face back"></div></div>` +
+        `<div class="seg s2" aria-hidden="true"><div class="face front">${pc}<i class="shade"></i><i class="sheen"></i></div><div class="face back"></div></div>`;
     pagesEl.appendChild(pg);
+    if (last) return { el: pg };
+    const cast = document.createElement("i");               // its shadow on the page under it
+    cast.className = "cast";
+    cast.style.zIndex = 10 * (months.length - i) - 5;
+    pagesEl.appendChild(cast);
+    return { el: pg, s2: $(".s2", pg), sh1: $(".s1 .shade", pg), sh2: $(".s2 .shade", pg), sheen: $(".sheen", pg), cast };
   });
+  pagesEl.appendChild(ringsEl);
   // "Turn the pages to our day". v_4.2 (2026-12-23, user: "Implement Apple-Style Scroll-Driven Calendar Animation ...
   // it should feel like I am controlling a video using the scroll wheel"): the calendar has its own stretch of the page
-  // (#calTrack). While the guest scrolls through it, the title and the calendar stay pinned in the middle of the screen
-  // (position: sticky, style.css) and the scroll position itself turns the pages: December lifts away, then January,
-  // then the wedding dates are circled; scrolling up plays it backwards. Before this the pages turned by themselves in
-  // timed 1 s animations, started when the calendar came into view: at their own pace whatever the scroll did, the
-  // calendar scrolling away mid-turn, nothing undone by scrolling back. Now each frame reads the scroll progress once and
-  // eases toward it (no CSS transitions, no timers, nothing to tap). Without sticky and overflow: clip (old browsers),
-  // or when the pinned block would not fit the screen, the same progress follows the calendar across the screen; with
-  // reduced motion it simply shows the wedding month, dates circled.
-  const calEl = $("#calendar"), track = $("#calTrack"), stickyEl = $("#calSticky"), datesEl = $("#dates");
-  const pages = $$(".page", pagesEl).reverse();          // top page first: December, January, February
-  const turning = pages.slice(0, -1);                     // the wedding month never turns away
-  const circles = $$(".d.mark path", pagesEl);
-  const TURN_END = 0.84;                                  // the pages turn over 84 % of the stretch, then the circles
+  // (#calTrack). While the guest scrolls through it, the velvet, the title and the calendar stay pinned on screen
+  // (position: sticky, style.css) and the scroll position itself turns the pages: December lifts away, curling, then
+  // January, then the wedding dates are circled in red and glow gold; scrolling up plays it backwards. Each frame reads
+  // the scroll progress once and eases toward it (no CSS transitions, no timers, nothing to tap). Without sticky and
+  // overflow: clip (old browsers), or when the calendar would not fit the screen, the same progress follows the
+  // calendar across the screen; with reduced motion it simply shows the wedding month, dates circled.
+  const calEl = $("#calendar"), track = $("#calTrack"), stickyEl = $("#calSticky"), stageEl = $("#calStage"), datesEl = $("#dates");
+  const backdropEl = $("#calBackdrop");
+  const turning = built.slice(0, -1);                     // the wedding month never turns away
+  const sweep = $(".page.last .sweep", pagesEl);
+  const circles = $$(".d.mark path", pagesEl), glows = $$(".d.mark .glow", pagesEl);
+  const TURN_END = 0.78;                                  // the pages turn over 78 % of the stretch, then the circles
+  const RAD = Math.PI / 180;
   const clamp01 = (x) => Math.min(1, Math.max(0, x));
   const smooth = (t) => t * t * (3 - 2 * t);
   const canPin = !reduced && !!window.CSS && CSS.supports("position", "sticky") && CSS.supports("overflow", "clip");
-  let pinned = false, stickyH = 0, stickyTop = 0;
+  let pinned = false, stickyH = 0;
   function calMeasure() {
-    stickyH = stickyEl.offsetHeight;
-    datesEl.style.setProperty("--calH", stickyH + "px");
-    pinned = canPin && stickyH <= document.documentElement.clientHeight * 0.92;
+    pinned = canPin && stageEl.offsetHeight + 52 <= document.documentElement.clientHeight * 0.97;   // + the Reply button
     datesEl.classList.toggle("scrub", pinned);
-    stickyTop = pinned ? parseFloat(getComputedStyle(stickyEl).top) || 0 : 0;
+    stickyH = stickyEl.offsetHeight;
   }
   function calProgress() {
     if (pinned) {
       const r = track.getBoundingClientRect();
-      return clamp01((stickyTop - r.top) / Math.max(1, r.height - stickyH));
+      return clamp01(-r.top / Math.max(1, r.height - stickyH));
     }
     const r = calEl.getBoundingClientRect(), vh = document.documentElement.clientHeight;
     return clamp01((vh * 0.8 - r.top) / (vh * 0.6));      // unpinned: from its top at 80 % of the screen to 20 %
@@ -516,15 +535,26 @@
     const n = turning.length, m = circles.length;
     turning.forEach((pg, i) => {                          // page i turns over its own share of the stretch
       const t = smooth(clamp01((p / TURN_END) * n - i));
-      pg.style.transform = t > 0 ? "rotateX(" + (-100 * t).toFixed(2) + "deg)" : "";
-      pg.style.opacity = t > 0.82 ? ((1 - t) / 0.18).toFixed(3) : "";
-      pg.style.visibility = t >= 1 ? "hidden" : "";
+      const a1 = -104 * t, a2 = -44 * Math.sin(Math.PI * t);   // the lower part leads, so the page curls
+      pg.el.style.transform = t > 0 ? "rotateX(" + a1.toFixed(2) + "deg)" : "";
+      pg.s2.style.transform = t > 0 ? "rotateX(" + a2.toFixed(2) + "deg)" : "";
+      pg.el.style.setProperty("--o", t > 0.74 ? ((1 - t) / 0.26).toFixed(3) : "1");   // gone before its back rises over the rings
+      pg.el.style.visibility = t >= 1 ? "hidden" : "";
+      pg.sh1.style.opacity = (0.5 * (1 - Math.cos(a1 * RAD))).toFixed(3);          // darker as it tilts from the light
+      pg.sh2.style.opacity = (0.6 * (1 - Math.cos((a1 + a2) * RAD))).toFixed(3);
+      pg.sheen.style.opacity = (0.9 * Math.sin(Math.PI * t)).toFixed(3);           // light along the bend
+      pg.cast.style.opacity = (0.6 * Math.sin(Math.PI * Math.min(1, t * 1.25))).toFixed(3);
+      pg.cast.style.transform = "scaleY(" + (1 - 0.8 * t).toFixed(3) + ")";
     });
     const d = clamp01((p - TURN_END) / (1 - TURN_END));
     circles.forEach((c, k) => {                           // the circles overlap a little, one after the other
       const t = smooth(clamp01((d - k / (m + 1)) / (2 / (m + 1))));
       c.style.strokeDashoffset = (140 * (1 - t)).toFixed(1);
+      c.style.visibility = t > 0 ? "visible" : "";            // an undrawn round-capped line still shows a dot
+      if (glows[k]) glows[k].style.opacity = t.toFixed(3);
     });
+    if (sweep) sweep.style.transform = "translateX(" + (-120 + 240 * smooth(clamp01((d - 0.35) / 0.65))).toFixed(1) + "%)";
+    backdropEl.style.transform = "translate3d(0," + (-28 * p).toFixed(1) + "px,0) scale(1.08)";
   }
   // one frame loop, only while scrolling near the calendar: it eases toward the scroll position (a time constant of
   // 90 ms smooths a mouse wheel's steps without lagging a finger) and stops once it has arrived
@@ -540,6 +570,14 @@
     if (!calRaf) calT = 0;
   }
   const calKick = () => { if (calNear && !calRaf) calRaf = requestAnimationFrame(calFrame); };
+  // the paintings and the velvet load once the guest is about a screen away (not with the opening)
+  const loadArt = () => {
+    if (datesEl.classList.contains("art")) return;
+    datesEl.classList.add("art");
+    $$(".art[data-art]", pagesEl).forEach((a) => { a.style.backgroundImage = `url("assets/img/cal/${a.dataset.art}.webp")`; });
+  };
+  new IntersectionObserver((entries) => { if (entries[entries.length - 1].isIntersecting) loadArt(); },
+    { rootMargin: "120% 0px" }).observe(track);
   if (reduced) calRender(1);
   else {
     calMeasure();
