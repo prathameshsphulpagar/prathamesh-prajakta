@@ -693,14 +693,81 @@
   }
   $$("[data-action]").forEach((b) => b.addEventListener("click", () =>
     (b.dataset.action === "calendar" ? openCalendar() : share())));
-  $("#rsvpForm").addEventListener("submit", (e) => {
+  // v_4.2 (2026-12-23, user: "will you join us have no data base to store the feedback ... free like drive"): a reply
+  // becomes a row of the couple's own Google Sheet, through their small Apps Script web app (web/rsvp_google_sheet.gs;
+  // set-up: ai_research outputs/2026/wedding-invitation/rsvp-setup/RSVP_SETUP.md; its address is rsvp_sheet_url in
+  // invitation_details.json). A reply that can't get through waits on the phone and goes at the next visit; the phone
+  // remembers a sent reply and shows it, with "Change my reply". Without an address the reply goes by WhatsApp, as before.
+  const form = $("#rsvpForm"), fields = $("#rsvpFields"), done = $("#rsvpDone"), sendBtn = $("button[type=submit]", form);
+  const SENT = "pp-rsvp", PENDING = "pp-rsvp-pending";
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+    set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
+  };
+  const COMING = { yes: "Yes", no: "No", later: "Later" };
+  const SAID = { Yes: "We can't wait to celebrate with you!", No: "You will be missed. Thank you for letting us know.",
+    Later: "Reply again whenever you know." };
+  function showDone(r) {
+    $("#rsvpThanks").textContent = `Thank you, ${r.name.split(/\s+/)[0]}!`;
+    $("#rsvpSaid").textContent = SAID[r.coming] || "";
+    fields.hidden = true;
+    done.hidden = false;
+    sticky.hidden = true;                         // the "Reply" button has nothing left to do
+  }
+  $("#rsvpAgain").addEventListener("click", () => {
+    done.hidden = true;
+    fields.hidden = false;
+    $("input[name=name]", form).focus();
+  });
+  async function save(r) {
+    const res = await fetch(D.rsvp_sheet_url, { method: "POST", body: new URLSearchParams(r) });
+    const j = await res.json().catch(() => null);
+    if (!res.ok || (j && j.ok === false)) throw new Error("not saved");
+  }
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const f = new FormData(e.target);
-    const choice = { yes: "Yes, with pleasure! 🎉", no: "Sadly, I can't come 🙏", later: "I'll reply a little later" }[f.get("come")];
-    const msg = `Namaste! This is ${f.get("name")}.\nRSVP for ${D.groom} & ${D.bride}'s wedding: ${choice}` +
-      (f.get("note") ? `\n\n${f.get("note")}` : "");
+    const f = new FormData(form);
+    if (f.get("website")) return;                 // only bots fill the hidden field
+    const r = { name: String(f.get("name")).trim(), coming: COMING[f.get("come")], note: String(f.get("note") || "").trim() };
+    if (!D.rsvp_sheet_url) { whatsapp(r); return; }
+    const label = sendBtn.textContent;
+    sendBtn.disabled = true;
+    sendBtn.textContent = "Sending…";
+    try {
+      await save(r);
+      store.set(PENDING, null);
+      store.set(SENT, r);
+      showDone(r);
+    } catch (err) {
+      store.set(PENDING, r);
+      toast("No connection just now: your reply is kept and goes next time");
+    } finally {
+      sendBtn.disabled = false;
+      sendBtn.textContent = label;
+    }
+  });
+  // a reply kept on the phone goes now, or when the phone is back online; a sent one shows as sent, fields filled in
+  const sent = store.get(SENT);
+  if (sent && sent.name) {
+    form.elements.name.value = sent.name;
+    const opt = Object.keys(COMING).find((k) => COMING[k] === sent.coming);
+    if (opt) form.elements.come.value = opt;
+    form.elements.note.value = sent.note || "";
+    showDone(sent);
+  }
+  const retryPending = () => {
+    const r = store.get(PENDING);
+    if (!r || !D.rsvp_sheet_url) return;
+    save(r).then(() => { store.set(PENDING, null); store.set(SENT, r); showDone(r); }, () => {});
+  };
+  retryPending();
+  addEventListener("online", retryPending);
+  function whatsapp(r) {
+    const choice = { Yes: "Yes, with pleasure! 🎉", No: "Sadly, I can't come 🙏", Later: "I'll reply a little later" }[r.coming];
+    const msg = `Namaste! This is ${r.name}.\nRSVP for ${D.groom} & ${D.bride}'s wedding: ${choice}` +
+      (r.note ? `\n\n${r.note}` : "");
     const num = (D.rsvp_whatsapp || "").replace(/\D/g, "");
     window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
     if (!num) toast("Choose the couple's chat in WhatsApp to send");
-  });
+  }
 })();

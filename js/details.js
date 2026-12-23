@@ -89,6 +89,7 @@ window.INVITE = {
  "rsvp_title": "Will you join us?",
  "rsvp_sub": "Kindly reply by the 25th of January",
  "rsvp_whatsapp": "",
+ "rsvp_sheet_url": "https://script.google.com/macros/s/AKfycbx7A2-hOkIWkGlkNSbZnvdjSEju77TxlCRemqNGhKMU-zdw5RPbeA_GwJr7Rg9GjTTx/exec",
  "save_line2": "Sakharpuda, Sangeet and Haldi on the evening before",
  "schedule_title": "The celebrations",
  "schedule_sub": "How our days will unfold",

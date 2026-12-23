@@ -14,7 +14,7 @@
   <!-- v_4: the two fonts the glitter card is written in, fetched with the page (WOFF2 subsets, 100 KB together) -->
   <link rel="preload" href="assets/fonts/GreatVibes-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/CormorantGaramond-Italic-VF.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=713385ee">
+  <link rel="stylesheet" href="css/style.css?v=822734a5">
 </head>
 <body>
   <main id="app">
@@ -40,7 +40,8 @@
               <span class="script amp">&amp;</span>
               <span class="script bride" data-k="bride">Prajakta</span></h1>
           <p class="invite" data-k="invite_line">invite you to celebrate their wedding</p>
-          <p class="date" data-k="date_short">10 · 02 · 2027</p>
+          <!-- v_4.2: no date over the dance (user: "remove the date on start page ... they should see it below"):
+               it is in the Save the date calendar and on each day of the celebrations -->
         </div>
         <!-- v_2: while the dance plays through once, a ring counts down to the moment the page can scroll -->
         <div class="scroll-count" id="scrollCount" role="timer" aria-label="The invitation continues below in a few seconds">
@@ -200,15 +201,26 @@
       <form class="card paper rsvp reveal" id="rsvpForm" autocomplete="on">
         <h2 class="script" data-k="rsvp_title"></h2>
         <p class="sub" data-k="rsvp_sub"></p>
-        <label>Your full name<input name="name" required maxlength="60"></label>
-        <fieldset>
-          <legend>Will you come?</legend>
-          <label class="opt"><input type="radio" name="come" value="yes" checked> Yes, with pleasure</label>
-          <label class="opt"><input type="radio" name="come" value="no"> Sadly, I can't come</label>
-          <label class="opt"><input type="radio" name="come" value="later"> I'll reply a little later</label>
-        </fieldset>
-        <label>A note for the couple<textarea name="note" rows="3" maxlength="300"></textarea></label>
-        <button class="pill ruby" type="submit">Send my reply</button>
+        <!-- v_4.2: the reply is saved in the couple's Google Sheet (app.js "RSVP"); then a thank-you takes the
+             fields' place, and the phone remembers it -->
+        <div class="rsvp-fields" id="rsvpFields">
+          <label>Your full name<input name="name" required maxlength="60" autocomplete="name"></label>
+          <fieldset>
+            <legend>Will you come?</legend>
+            <label class="opt"><input type="radio" name="come" value="yes" checked> Yes, with pleasure</label>
+            <label class="opt"><input type="radio" name="come" value="no"> Sadly, I can't come</label>
+            <label class="opt"><input type="radio" name="come" value="later"> I'll reply a little later</label>
+          </fieldset>
+          <label>A note for the couple<textarea name="note" rows="3" maxlength="300"></textarea></label>
+          <!-- left empty by people; bots fill every field, and the sheet ignores those -->
+          <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
+          <button class="pill ruby" type="submit">Send my reply</button>
+        </div>
+        <div class="rsvp-done" id="rsvpDone" role="status" hidden>
+          <p class="rsvp-thanks script" id="rsvpThanks"></p>
+          <p class="rsvp-said" id="rsvpSaid"></p>
+          <p class="btn-row"><button class="link" type="button" id="rsvpAgain">Change my reply</button></p>
+        </div>
       </form>
       <footer class="foot">
         <p class="blessing small" data-k="blessing"></p>
@@ -233,8 +245,8 @@
   <div class="toast" id="toast" role="status"></div>
 
   <!-- v_4: deferred: fetched alongside the page, run (in this order) once it is parsed -->
-  <script src="js/details.js?v=facea240" defer></script>
+  <script src="js/details.js?v=cd37579e" defer></script>
   <script src="js/music.js?v=72b09460" defer></script>
-  <script src="js/app.js?v=81c790ac" defer></script>
+  <script src="js/app.js?v=81c143de" defer></script>
 </body>
 </html>

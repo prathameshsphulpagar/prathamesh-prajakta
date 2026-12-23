@@ -58,19 +58,18 @@ a { color: inherit; }
 .names h1 { position: static; transform: none; opacity: 1; }
 /* 2026-12-05 (Motion pass): the block sits higher so its last line ends ~5 % above the couple's heads and the
    twirl's raised hands (heads at ~50 % of the height); it is written on the dance's bar lines, which fall every
-   1.5 s of video time (1.0, 2.5, 4.0, 5.5, 7.0, 8.5 s): app.js starts .play when the video starts playing. */
+   1.5 s of video time (1.0, 2.5, 4.0, 5.5, 7.0 s): app.js starts .play when the video starts playing. v_4.2: the date
+   line (40.2 %, at 8.5 s) is gone, the date is shown further down the page. */
 .names .blessing { top: 7%; font: 3.1cqh/1 var(--deva); color: #f0c66e; }
 .names .headline { top: 11.8%; font-style: italic; font-size: 2.45cqh; }
 .names .groom { top: 18.4%; font-size: 8.6cqh; color: #f6dc9e; }
 .names .amp { top: 24.3%; font-size: 5.2cqh; color: var(--gold-l); }
 .names .bride { top: 30%; font-size: 8.6cqh; color: #f6dc9e; }
 .names .invite { top: 36.4%; font-style: italic; font-size: 2.3cqh; }
-.names .date { top: 40.2%; font-size: 2.85cqh; font-weight: 600; letter-spacing: .25em; color: var(--gold-l); }
 .names.play .blessing { animation: fadeUp 1s 1s forwards; }
 .names.play .headline { animation: fadeUp 1s 1.8s forwards; }
 .names.play .amp { animation: fadeUp .8s 4.6s forwards; }
 .names.play .invite { animation: fadeUp 1s 7s forwards; }
-.names.play .date { animation: fadeUp 1s 8.5s forwards; }
 .names .groom, .names .bride { opacity: 1; -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
   mask-image: linear-gradient(90deg, #000 45%, transparent 55%); -webkit-mask-size: 240% 100%; mask-size: 240% 100%;
   -webkit-mask-position: 100% 0; mask-position: 100% 0; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
@@ -353,7 +352,14 @@ a { color: inherit; }
 .rsvp legend { font-size: 16px; }
 .rsvp .opt { font-size: 17px; margin-top: 6px; }
 .rsvp .opt input { accent-color: var(--ruby); margin-right: 6px; }
-.rsvp > .pill { display: block; width: 100%; margin-top: 22px; }
+.rsvp .rsvp-fields > .pill { display: block; width: 100%; margin-top: 22px; }
+.rsvp .pill[disabled] { opacity: .7; }
+/* v_4.2: the bots' field, off screen; the thank-you once the reply is saved ("Change my reply" brings the fields back) */
+.rsvp .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.rsvp-done { text-align: center; padding: 6px 0 2px; color: var(--ink); }
+.rsvp-thanks { margin-top: 10px; font-size: clamp(34px, 10vw, 42px); line-height: 1.15; color: var(--ruby); }
+.rsvp-said { margin-top: 6px; font-style: italic; font-size: 19px; }
+.rsvp-done .link { color: var(--brown); }
 .foot { margin-top: 40px; font-size: 15px; }
 .blessing.small { font-family: var(--deva); color: #f0c66e; margin-bottom: 10px; font-size: 16px; }
 
