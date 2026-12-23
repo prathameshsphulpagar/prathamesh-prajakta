@@ -555,25 +555,47 @@
   // petals drifting down beside and behind the arch (the canvas spans the arch's height, under it), only while on screen
   (() => {
     const arch = $("#venueArch"), frame = $("#venueFrame"), c = $("#petals"), ctx = c.getContext("2d");
-    const vm = $("#varmala");                // the varmala starts when the hall comes into view, then loops:
+    const vm = $("#varmala");                // the varmala plays while the hall is in view, and loops:
     const vmFade = arch.querySelector(".vm-fade");
-    const playVm = () => playVideo(vm, playVm);   // (a phone that refuses it plays it at the guest's next tap)
+    // v_4: the film and its poster load only as the hall nears (they came with the page before).
+    // v_4.1 (user, on an iPhone, in Safari too: "varmala video start to play when i click on it, instead it should
+    // automatically played"): Safari may refuse to start a video by itself (Low Power Mode always does, even a muted
+    // one), but never again once a tap has started that video: WebKit lifts a video's tap restrictions for good the
+    // first time it plays inside one. So the film has no source until the hall is near, and every tap until then (the
+    // opening tap first) starts and stops it while it is empty: nothing loads, and later it plays by itself.
+    const loadVm = () => {
+      if (vm.getAttribute("src")) return;
+      vm.poster = vm.dataset.poster;
+      vm.preload = "auto";
+      vm.src = vm.dataset.src;
+    };
+    const primeVm = () => {
+      if (vm.getAttribute("src")) return;
+      const p = vm.play();
+      if (p && p.catch) p.catch(() => {});
+      vm.pause();
+    };
+    ["pointerup", "touchend", "click", "keydown"].forEach((t) =>
+      document.addEventListener(t, primeVm, { capture: true, passive: true }));
+    let seen = false;
+    const playVm = () => { loadVm(); playVideo(vm, () => { if (seen) playVm(); }); };   // (still refused: the next tap)
     // it ends on the garlanded couple: hold that last frame 0.5 s, dissolve to the opening frame, play again
     vm.addEventListener("ended", () => setTimeout(() => {
       vmFade.classList.add("on");
-      setTimeout(() => { vm.currentTime = 0; playVm(); }, 750);
+      setTimeout(() => { vm.currentTime = 0; if (seen) playVm(); }, 750);
     }, 500));
     vm.addEventListener("playing", () => vmFade.classList.remove("on"));
-    // v_4: the film and its poster load only as the hall nears (they came with the page before)
     new IntersectionObserver((es, ob) => {
       if (!es.some((e) => e.isIntersecting)) return;
       ob.disconnect();
-      vm.poster = vm.dataset.poster;
-      vm.preload = "auto";
-    }, { rootMargin: "100% 0px" }).observe(arch);
-    new IntersectionObserver((es, ob) => {
-      if (es.some((e) => e.isIntersecting)) { playVm(); ob.disconnect(); }
-    }, { threshold: 0.5 }).observe(arch);
+      loadVm();
+    }, { rootMargin: "150% 0px" }).observe(arch);
+    // v_4.1: it plays while a third of the arch is on screen and rests when the guest has scrolled on
+    new IntersectionObserver((es) => {
+      seen = es[es.length - 1].isIntersecting;
+      if (seen) playVm();
+      else if (!vm.paused) vm.pause();
+    }, { threshold: 0.35 }).observe(arch);
     if (reduced) return;
     let w = 0, h = 0, run = false;
     const size = () => {

@@ -183,9 +183,11 @@ a { color: inherit; }
 /* ---------------------------------------------------------------- 2. letter in a red lace envelope */
 #letter { display: grid; place-items: end center; padding-top: 4vh; padding-top: calc(4vh + 100lvh - 100svh); padding-bottom: 8vh; }
 /* v_4: the satin comes out of the stage's dark; as deep as Safari's bottom bar (100lvh - 100svh: the bars' height,
-   0 on a computer) it stays dark, so on opening only dark lies under that bar */
-#letter::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 48px; pointer-events: none;
-  height: calc((100lvh - 100svh) * 1.5 + 48px); background: linear-gradient(#0b0102, #0b0102 40%, rgba(11, 1, 2, 0)); }
+   0 on a computer) it stays dark, so on opening only dark lies under that bar (v_4.1: all of it; the satin's
+   highlights still showed at the very bottom), then fades in 72 px */
+#letter::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 72px; pointer-events: none;
+  background: linear-gradient(#0b0102, rgba(11, 1, 2, 0));
+  height: calc(100lvh - 100svh + 72px); background: linear-gradient(#0b0102 calc(100lvh - 100svh), rgba(11, 1, 2, 0)); }
 .envelope { --w: min(86vw, 390px); --pull: 0; position: relative; width: var(--w); height: calc(var(--w) * 2.3); overflow: hidden; }
 /* the envelope is two drawn images (blender/make_envelope.py): damask lace, scalloped trim, V-shaped pocket */
 .env-back, .env-front { position: absolute; left: -2%; right: -2%; bottom: 0; height: calc(var(--w) * .70);
