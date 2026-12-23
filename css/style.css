@@ -315,7 +315,7 @@ a { color: inherit; }
 .s1 > .face { border-radius: 3px 3px 0 0; }
 .s2 > .face { border-radius: 0 0 3px 3px; }
 .page.last > .face { border-radius: 3px; }
-.face.back { transform: rotateX(180deg); background: linear-gradient(180deg, #eadfca, #d8c8a6); }
+.face.back { transform: rotateX(180deg); background: linear-gradient(180deg, #eadfca, #d8c8a6); visibility: hidden; }   /* app.js shows it past 90deg */
 .calendar.near .page, .calendar.near .s2 { will-change: transform; }
 .pc { position: absolute; left: 0; right: 0; top: 0; height: var(--ph); color: #3a2414;
   padding: calc(var(--cw) * .075) calc(var(--cw) * .04) 0;
@@ -330,7 +330,9 @@ a { color: inherit; }
 /* the shadow a lifting page throws on the one under it */
 .cast { position: absolute; inset: 0; pointer-events: none; opacity: 0; transform-origin: 50% 0; border-radius: 3px;
   background: linear-gradient(180deg, rgba(30, 10, 4, .55), rgba(30, 10, 4, .2) 45%, transparent 85%); }
-.art { width: 100%; aspect-ratio: 2.1; height: auto; margin: 0 auto calc(var(--cw) * .012); background: 50% 50% / contain no-repeat; }
+/* (the band's class must not be "art": #dates gets .art when the pictures load, and Safari then gave the whole section
+   the band's 2.1 : 1 shape, cutting the calendar and the countdown off) */
+.month-art { width: 100%; aspect-ratio: 2.1; height: auto; margin: 0 auto calc(var(--cw) * .012); background: 50% 50% / contain no-repeat; }
 .pc h3 { font-size: calc(var(--cw) * .095); font-weight: 600; line-height: 1; color: #3a2414; }
 .pc .yr { font-size: calc(var(--cw) * .036); letter-spacing: .5em; color: #8a6a3a; font-weight: 700; margin: calc(var(--cw) * .012) 0 calc(var(--cw) * .026); }
 .grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: calc(var(--cw) * .006); font-size: calc(var(--cw) * .05); }

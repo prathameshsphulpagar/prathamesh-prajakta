@@ -478,7 +478,7 @@
       const su = (first + d - 1) % 7 === 6 ? " su" : "";
       cells += `<span class="d${su}${mark ? " mark" : ""}">${mark ? '<i class="glow"></i>' : ""}${d}${mark ? '<svg viewBox="0 0 46 38"><path pathLength="140" d="M30 5C18 1 4 7 4 19s12 16 22 15 17-7 16-16S33 3 22 4"/></svg>' : ""}</span>`;
     }
-    const pc = `<div class="pc"><div class="holes">${"<i></i>".repeat(RINGS)}</div><div class="art" data-art="${ART[i]}"></div>` +
+    const pc = `<div class="pc"><div class="holes">${"<i></i>".repeat(RINGS)}</div><div class="month-art" data-art="${ART[i]}"></div>` +
       `<h3>${m.toLocaleString("en-GB", { month: "long" })}</h3><p class="yr">${m.getFullYear()}</p><div class="grid">${cells}</div></div>`;
     const pg = document.createElement("div");
     const last = i === months.length - 1;
@@ -493,7 +493,8 @@
     cast.className = "cast";
     cast.style.zIndex = 10 * (months.length - i) - 5;
     pagesEl.appendChild(cast);
-    return { el: pg, s2: $(".s2", pg), sh1: $(".s1 .shade", pg), sh2: $(".s2 .shade", pg), sheen: $(".sheen", pg), cast };
+    return { el: pg, s2: $(".s2", pg), sh1: $(".s1 .shade", pg), sh2: $(".s2 .shade", pg), sheen: $(".sheen", pg), cast,
+      faces: [[$(".s1 > .front", pg), $(".s1 > .back", pg)], [$(".s2 > .front", pg), $(".s2 > .back", pg)]] };
   });
   pagesEl.appendChild(ringsEl);
   // "Turn the pages to our day". v_4.2 (2026-12-23, user: "Implement Apple-Style Scroll-Driven Calendar Animation ...
@@ -540,6 +541,13 @@
       pg.s2.style.transform = t > 0 ? "rotateX(" + a2.toFixed(2) + "deg)" : "";
       pg.el.style.setProperty("--o", t > 0.74 ? ((1 - t) / 0.26).toFixed(3) : "1");   // gone before its back rises over the rings
       pg.el.style.visibility = t >= 1 ? "hidden" : "";
+      // front or back by the angle itself, not by backface-visibility: Safari's engine (WebKit) showed the paper backs
+      // over the fronts of these nested 3D pages
+      [a1, a1 + a2].forEach((a, k) => {
+        const front = a > -90;
+        pg.faces[k][0].style.visibility = front ? "inherit" : "hidden";
+        pg.faces[k][1].style.visibility = front ? "hidden" : "inherit";
+      });
       pg.sh1.style.opacity = (0.5 * (1 - Math.cos(a1 * RAD))).toFixed(3);          // darker as it tilts from the light
       pg.sh2.style.opacity = (0.6 * (1 - Math.cos((a1 + a2) * RAD))).toFixed(3);
       pg.sheen.style.opacity = (0.9 * Math.sin(Math.PI * t)).toFixed(3);           // light along the bend
@@ -574,7 +582,7 @@
   const loadArt = () => {
     if (datesEl.classList.contains("art")) return;
     datesEl.classList.add("art");
-    $$(".art[data-art]", pagesEl).forEach((a) => { a.style.backgroundImage = `url("assets/img/cal/${a.dataset.art}.webp")`; });
+    $$(".month-art[data-art]", pagesEl).forEach((a) => { a.style.backgroundImage = `url("assets/img/cal/${a.dataset.art}.webp")`; });
   };
   new IntersectionObserver((entries) => { if (entries[entries.length - 1].isIntersecting) loadArt(); },
     { rootMargin: "120% 0px" }).observe(track);
