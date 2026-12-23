@@ -182,7 +182,7 @@
   const stage = $("#stage");
   const names = $("#names");
   const dance = $("#stOpen");
-  const music = window.WeddingMusic || { start() {}, showButton() {} };   // js/music.js: the couple's song
+  const music = window.WeddingMusic || { unlock() {}, start() {}, showButton() {} };   // js/music.js: the couple's song
   let state = "intro";                            // -> "opening" (the gesture) -> "invitation" (0.9 s later)
   let lastT = performance.now();
   body.classList.add("locked");
@@ -196,34 +196,60 @@
   }
   requestAnimationFrame(frame);
 
-  // A tap opens at once; a swipe brushes the glitter aside and opens as the finger lifts, the lift being what browsers
-  // count as a tap (a mouse alike; Enter or Space from a keyboard). A slow little brush that clears too little glitter
-  // waits for more.
-  let lastPt = null, downAt = 0, moved = 0;
+  // A tap opens at once; a swipe brushes the glitter aside and opens as the finger lifts (a mouse alike; Enter or Space
+  // from a keyboard; a click anywhere on the page too). A slow little brush that clears too little glitter waits for more.
+  // v_4.2 fix (2026-12-23, user: "the first swipe-up gesture that opens the invitation must ALSO start the background
+  // music"): an iPhone never counts the lift that ends a swipe as a tap that may start sound (only a lift within 45 pt
+  // and 0.75 s of the touch: WebKit bug 212117), and sends no click after it; but it does count the finger landing
+  // (touchstart) for an audio element. So the song is unlocked the moment a finger touches the card (music.unlock:
+  // started and stopped at once, which lifts the phone's restriction on that one element for good) and the opening, at
+  // the lift, starts it for real, tap or swipe alike. Android counts the lift itself. The dance is unlocked the same
+  // way, for a phone in Low Power Mode, which treats even a muted video like that.
+  let lastPt = null, downAt = 0, moved = 0, danceUnlocked = false;
+  const unlockSong = () => {
+    if (state !== "intro") return;
+    music.unlock();
+    if (danceUnlocked || !dance.paused) return;
+    danceUnlocked = true;
+    const p = dance.play();
+    if (p && p.catch) p.catch((err) => { if (err && err.name === "NotAllowedError") danceUnlocked = false; });   // the lift will
+    dance.pause();
+  };
+  glitterEl.addEventListener("touchstart", unlockSong, { passive: true });
   glitterEl.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse") unlockSong();
     lastPt = { x: e.offsetX, y: e.offsetY };
     downAt = performance.now();
     moved = 0;
+    try { glitterEl.setPointerCapture(e.pointerId); } catch (err) { /* the pointer is already gone */ }
   });
   glitterEl.addEventListener("pointermove", (e) => {
     if (!lastPt || state !== "intro") return;
+    if (e.pointerType === "mouse" && !(e.buttons & 1)) { lastPt = null; return; }   // released outside the page
     const dx = e.offsetX - lastPt.x, dy = e.offsetY - lastPt.y;
     moved += Math.abs(dx) + Math.abs(dy);
     G.swipe(e.offsetX, e.offsetY, dx, dy);        // past a fifth of the glitter, the rest flies off (G.finish)
     lastPt = { x: e.offsetX, y: e.offsetY };
   });
-  glitterEl.addEventListener("pointerup", () => {
-    if (lastPt && (moved < 14 || performance.now() - downAt < 250 || G.finishing)) open();
-    lastPt = null;
-  });
-  glitterEl.addEventListener("pointercancel", () => { lastPt = null; });
-  glitterEl.addEventListener("touchend", () => { if (G.finishing) open(); });   // the same lift, should pointerup not count
+  // the lift opens, from whichever of its events comes first; a swipe the phone takes over (pointercancel /
+  // touchcancel) still opens once it has cleared enough glitter (the song then waits for the next touch)
+  const lift = () => { if (lastPt && (moved < 14 || performance.now() - downAt < 250 || G.finishing)) open(); };
+  const cancel = () => { if (G.finishing) open(); lastPt = null; };
+  glitterEl.addEventListener("pointerup", () => { lift(); lastPt = null; });
+  glitterEl.addEventListener("touchend", lift);
+  glitterEl.addEventListener("pointercancel", cancel);
+  glitterEl.addEventListener("touchcancel", cancel);
   glitterEl.addEventListener("click", open);
+  document.addEventListener("click", (e) => {      // "tap anywhere to open" (not a click meant for another control)
+    if (state === "intro" && !(e.target.closest && e.target.closest("button, a, input, textarea, select, label"))) open();
+  }, true);
   glitterEl.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
   });
   G.onfinish = () => glitterEl.classList.add("fly");      // its words fade as the sparkles fly off
-  G.ondone = hideGlitter;
+  // the card leaves only once the invitation is open: until then it stays to take the tap that opens it (v_4.2 fix: a
+  // swipe whose lift never came used to leave the closed curtains with nothing to open them)
+  G.ondone = () => { if (state !== "intro") hideGlitter(); else glitterEl.classList.remove("fly"); };
 
   // INTRO -> OPENING, inside the guest's gesture. Any later call does nothing (the retries are below and in music.js).
   function open() {
@@ -233,7 +259,10 @@
     stage.classList.add("hold");                  // the dance (hidden on its closed curtains while the glitter flies),
     playDance();
     G.finish();                                   // the glitter a swipe left flies off too,
-    glitterEl.classList.add("open");              // and lets every tap through from now on
+    // and lets every tap through from now on: a moment later, so a tap's own click (which an iPhone sends only to an
+    // element that listens for it) still lands on the card and can retry the song
+    setTimeout(() => glitterEl.classList.add("open"), 400);
+    if (G.done) hideGlitter();
     if (document.activeElement === glitterEl) glitterEl.blur();
     glitterEl.removeAttribute("tabindex");
     glitterEl.setAttribute("aria-hidden", "true");
@@ -259,7 +288,8 @@
       if (refused) refused();
     });
   }
-  ["pointerup", "touchend", "click", "keydown"].forEach((t) => document.addEventListener(t, () => {
+  // (v_4.2: also the touchstart that begins a scroll, which an iPhone counts for media)
+  ["touchstart", "pointerup", "touchend", "click", "keydown"].forEach((t) => document.addEventListener(t, () => {
     if (state === "opening" && dance.paused) retries.set(dance, playDance);   // refused a moment ago, in this same lift
     if (!retries.size) return;
     const again = [...retries.values()];
@@ -280,6 +310,7 @@
   const LOOP_FROM = 5.001;
   const playDance = () => playVideo(dance, resumeDance, () => { if (state === "invitation") stillStage(); });
   function resumeDance() {
+    if (dance.error || dance.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) dance.load();   // a failed fetch: anew
     if (stage.classList.contains("still")) {
       if (dance.currentTime < LOOP_FROM) dance.currentTime = LOOP_FROM;
       dance.addEventListener("playing", () => stage.classList.remove("still"), { once: true });
@@ -439,37 +470,69 @@
     for (let k = 0; k < first; k++) cells += "<span></span>";
     for (let d = 1; d <= nd; d++) {
       const mark = evDates.some((e) => e.getFullYear() === m.getFullYear() && e.getMonth() === m.getMonth() && e.getDate() === d);
-      cells += `<span class="d${mark ? " mark" : ""}">${d}${mark ? '<svg viewBox="0 0 46 38"><path d="M30 5C18 1 4 7 4 19s12 16 22 15 17-7 16-16S33 3 22 4"/></svg>' : ""}</span>`;
+      cells += `<span class="d${mark ? " mark" : ""}">${d}${mark ? '<svg viewBox="0 0 46 38"><path pathLength="140" d="M30 5C18 1 4 7 4 19s12 16 22 15 17-7 16-16S33 3 22 4"/></svg>' : ""}</span>`;
     }
     pg.innerHTML = `<h3>${m.toLocaleString("en-GB", { month: "long" })}</h3><p class="yr">${m.getFullYear()}</p><div class="grid">${cells}</div>`;
     pagesEl.appendChild(pg);
   });
-  // "Turn the pages to our day": pages turn with the scroll (so fast scrolling still lands on February), finish by
-  // themselves if the guest stops, and can be tapped. The wedding month never turns away.
-  let flipped = 0, calTimer = null, drawn = false;
-  const calPages = () => $$(".page", pagesEl).reverse();      // top page first
-  const lastIdx = () => calPages().length - 1;
-  function showUpTo(n) {
-    const pgs = calPages();
-    n = Math.min(n, pgs.length - 1);
-    while (flipped < n) pgs[flipped++].classList.add("flip");
-    if (flipped === pgs.length - 1 && !drawn) {
-      drawn = true;
-      clearInterval(calTimer);
-      $$(".d.mark", pagesEl).forEach((d, i) => setTimeout(() => d.classList.add("draw"), 900 + i * 700));
+  // "Turn the pages to our day": December and January turn up one after the other, then the wedding month's dates are
+  // circled; a tap (or Enter) turns the next page, and the wedding month never turns away.
+  // v_4.2 fix (user: "when I scroll quickly, the calendar does not move or settle properly ... gets stuck, jumps"): v_4
+  // turned pages from every scroll event, a 1.4 s timer and taps at once, so a real scroll turned two pages together,
+  // often while the calendar was still fading in or already off screen (a guest coming back found a still February).
+  // Now one queue turns one page at a time with a rest between, only while the calendar is mostly on screen (an
+  // IntersectionObserver, no work on scroll events); scrolled past unfinished, it settles on February without
+  // animation; scrolling back up pauses it; the circles are drawn when the wedding month is seen.
+  const calEl = $("#calendar");
+  const pages = $$(".page", pagesEl).reverse();          // top page first: December, January, February
+  const LAST = pages.length - 1;
+  const FLIP_MS = reduced ? 350 : 1000, REST_MS = 250, FIRST_MS = 600;
+  let turned = 0, want = 0, busy = false, seen = false, past = false, auto = false, startT = 0, drawn = false;
+  function pump() {
+    if (busy) return;
+    if (past && turned < LAST) settle();          // scrolled past while a page was turning: settle once it is done
+    if (!seen || turned >= want) { drawCircles(); return; }
+    busy = true;
+    const pg = pages[turned++];
+    pg.classList.add("flip");
+    setTimeout(() => {
+      pg.classList.add("gone");                   // turned away: nothing left to paint
+      setTimeout(() => { busy = false; pump(); }, REST_MS);
+    }, FLIP_MS);
+  }
+  const ask = (n) => { want = Math.max(want, Math.min(LAST, n)); pump(); };
+  function drawCircles() {
+    if (drawn || busy || !seen || turned < LAST) return;
+    drawn = true;
+    $$(".d.mark", pagesEl).forEach((d, k) => setTimeout(() => d.classList.add("draw"), (reduced ? 0 : 250) + k * 700));
+  }
+  function settle() {                             // scrolled past unfinished: February at once, nobody is watching
+    clearTimeout(startT);
+    startT = 0;
+    pages.slice(turned, LAST).forEach((pg) => pg.classList.add("instant", "flip", "gone"));
+    turned = want = LAST;
+    auto = true;
+  }
+  new IntersectionObserver((entries) => {
+    const e = entries[entries.length - 1];
+    const above = e.boundingClientRect.top < (e.rootBounds ? e.rootBounds.top : 0);
+    seen = e.isIntersecting && e.intersectionRatio >= 0.55;      // a sliver at the screen's edge is not "seen"
+    past = !e.isIntersecting && above;
+    if (seen) {
+      if (!auto && !startT) startT = setTimeout(() => { startT = 0; auto = true; ask(LAST); }, FIRST_MS);   // after its fade
+      pump();
+    } else {
+      if (startT) { clearTimeout(startT); startT = 0; }
+      if (past && turned < LAST && !busy) settle();
     }
-  }
-  const turnPage = () => showUpTo(flipped + 1);
-  function playCalendar() { if (!calTimer && !drawn) calTimer = setInterval(turnPage, 1400); }
-  function calendarScroll() {
-    const r = $("#calendar").getBoundingClientRect(), vh = innerHeight;
-    if (r.top < vh * 0.9) playCalendar();                       // in view: keep turning on its own
-    showUpTo(Math.floor(((vh - r.top) / (vh * 0.6)) * lastIdx()));   // bottom of screen -> 40 % from top: all turned
-    if (r.bottom < vh * 0.5) showUpTo(lastIdx());               // scrolled past: always shows the wedding month
-  }
-  addEventListener("scroll", calendarScroll, { passive: true });
-  calendarScroll();
-  $("#calendar").addEventListener("click", turnPage);
+  }, { threshold: [0, 0.55] }).observe(calEl);
+  const tapCalendar = () => ask(turned + 1);
+  calEl.addEventListener("click", tapCalendar);
+  calEl.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tapCalendar(); } });
+  // the page layers exist before a page turns (not created mid-scroll), and only while the calendar is near
+  new IntersectionObserver((entries) => {
+    calEl.classList.toggle("near", entries[entries.length - 1].isIntersecting);
+  }, { rootMargin: "60% 0px" }).observe(calEl);
   // a string of pearls hanging beside the calendar
   (() => {
     let svg = "";
@@ -524,11 +587,14 @@
   const dirUrl = `https://www.google.com/maps/dir/?api=1&destination=${V.lat},${V.lng}`;
   $("#directions").href = dirUrl;
 
-  // the letter card slides out of the envelope as the guest scrolls
-  const env = $("#envelope");
+  // the letter card slides out of the envelope as the guest scrolls; v_4.2 fix: it is all the way out once the pocket
+  // (the front with the seal) is 85 % down the screen, so it is seen coming out of it (it used to need the envelope's
+  // top at the very top of the screen, leaving 200-460 px of empty satin above the card)
+  const env = $("#envelope"), pocket = env.querySelector(".env-front");
   function pullLetter() {
     const r = env.getBoundingClientRect(), vh = innerHeight;
-    const p = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.9) - 0.15));
+    const toPocket = pocket.getBoundingClientRect().top - r.top;
+    const p = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.15 + toPocket)));
     env.style.setProperty("--pull", (p * p * (3 - 2 * p)).toFixed(3));
   }
   addEventListener("scroll", pullLetter, { passive: true });
@@ -540,7 +606,6 @@
       if (!en.isIntersecting) continue;
       en.target.classList.add("in");
       io.unobserve(en.target);
-      if (en.target.contains($("#calendar"))) playCalendar();
     }
   }, { threshold: 0.18 });
   $$(".reveal").forEach((el) => io.observe(el));
@@ -575,14 +640,19 @@
       if (p && p.catch) p.catch(() => {});
       vm.pause();
     };
-    ["pointerup", "touchend", "click", "keydown"].forEach((t) =>
+    ["touchstart", "pointerup", "touchend", "click", "keydown"].forEach((t) =>
       document.addEventListener(t, primeVm, { capture: true, passive: true }));
     let seen = false;
     const playVm = () => { loadVm(); playVideo(vm, () => { if (seen) playVm(); }); };   // (still refused: the next tap)
     // it ends on the garlanded couple: hold that last frame 0.5 s, dissolve to the opening frame, play again
     vm.addEventListener("ended", () => setTimeout(() => {
+      if (!vm.ended) return;                      // played on meanwhile (scrolled away and back)
       vmFade.classList.add("on");
-      setTimeout(() => { vm.currentTime = 0; if (seen) playVm(); }, 750);
+      setTimeout(() => {
+        if (!vm.ended) { vmFade.classList.remove("on"); return; }
+        vm.currentTime = 0;
+        if (seen) playVm();
+      }, 750);
     }, 500));
     vm.addEventListener("playing", () => vmFade.classList.remove("on"));
     new IntersectionObserver((es, ob) => {
@@ -720,15 +790,22 @@
     $("input[name=name]", form).focus();
   });
   async function save(r) {
-    const res = await fetch(D.rsvp_sheet_url, { method: "POST", body: new URLSearchParams(r) });
-    const j = await res.json().catch(() => null);
-    if (!res.ok || (j && j.ok === false)) throw new Error("not saved");
+    const ctl = window.AbortController ? new AbortController() : null;
+    const t = ctl && setTimeout(() => ctl.abort(), 15000);   // a stalled connection: kept for later, not waited on
+    try {
+      const res = await fetch(D.rsvp_sheet_url, { method: "POST", body: new URLSearchParams(r), signal: ctl && ctl.signal });
+      const j = await res.json().catch(() => null);
+      if (!res.ok || !j || j.ok !== true) throw new Error("not saved");   // only the sheet's own "ok" counts
+    } finally {
+      clearTimeout(t);
+    }
   }
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = new FormData(form);
     if (f.get("website")) return;                 // only bots fill the hidden field
     const r = { name: String(f.get("name")).trim(), coming: COMING[f.get("come")], note: String(f.get("note") || "").trim() };
+    if (!r.name) { toast("Please write your name"); return; }
     if (!D.rsvp_sheet_url) { whatsapp(r); return; }
     const label = sendBtn.textContent;
     sendBtn.disabled = true;
