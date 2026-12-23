@@ -1,16 +1,19 @@
 /* Prathamesh & Prajakta — interactive invitation.
- * Flow: glitter card (swipe the glitter away or tap) -> the closed velvet (a Blender still) parts in two halves ->
- * names written over the realistic couple on the stage (a Blender still with drifting dust) -> scrolling sections
- * with a live countdown. All text comes from js/details.js (from invitation_details.json).
+ * Flow: glitter card (swipe the glitter away or tap) -> the dance video opens its velvet curtains -> names written
+ * over the dancing couple, drifting dust -> scrolling sections with a live countdown. All text comes from
+ * js/details.js (from invitation_details.json). v_4 (2026-12-23): the opening as a state machine, see "intro sequence".
  */
 (() => {
   "use strict";
-  const D = window.INVITE;
+  const D = window.INVITE || {};
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const get = (o, path) => path.split(".").reduce((a, k) => (a == null ? a : a[k]), o);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  // v_4: a reload starts at the glitter, never locked half-way down the page (on a #rsvp left by the Reply button)
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  try { scrollTo({ top: 0, left: 0, behavior: "instant" }); } catch (e) { scrollTo(0, 0); }
 
   // ------------------------------------------------------------------ text from details
   $$("[data-k]").forEach((el) => {
@@ -96,7 +99,7 @@
         if (ex * ex + ey * ey < r * r) { this.kick(p, dx * 12 + ex * 5, dy * 12 + ey * 5 - 140); hit++; }
       }
       this.progress = Math.min(1, this.progress + (hit / this.total) * 2.2);
-      if (this.progress > 0.3) this.finish();
+      if (this.progress > 0.22) this.finish();          // v_4: a fifth (was 0.3), one ordinary swipe
     }
     finish() {
       if (this.finishing) return;
@@ -163,62 +166,134 @@
   }
 
   // ------------------------------------------------------------------ intro sequence
+  // v_4 (2026-12-23, from the guest's iPhone: "sometimes, if the user taps or swipes too early, the invitation becomes
+  // stuck at the curtains"): one state machine, INTRO -> OPENING -> INVITATION, moved on only by the guest's own tap,
+  // swipe or key, and never back.
+  //  - The song and the dance both start inside that gesture, the one place phones are sure to allow it (an iPhone
+  //    in Low Power or Low Data Mode refuses even a muted video anywhere else). v_3 started the dance 0.9 s later from
+  //    a timer, and a swipe opened on pointermove, which no browser counts as a tap: the dance could stay on its first
+  //    frame, the closed curtains, with the page locked for 40 s.
+  //  - The glitter lets taps through at once and leaves by a CSS fade, a timer as the backstop: it no longer waits for
+  //    animation frames, which a phone slows down to save power.
+  //  - Any later tap only retries what is still not playing (the song in music.js, the videos below).
   const body = document.body;
   const glitterEl = $("#glitter");
   const G = new Glitter($("#glitterCanvas"));
   const stage = $("#stage");
   const names = $("#names");
-  const music = window.WeddingMusic || { arm() {}, start() {}, showButton() {} };   // js/music.js: the couple's song
-  let opened = false, lastT = performance.now();
+  const dance = $("#stOpen");
+  const music = window.WeddingMusic || { start() {}, showButton() {} };   // js/music.js: the couple's song
+  let state = "intro";                            // -> "opening" (the gesture) -> "invitation" (0.9 s later)
+  let lastT = performance.now();
   body.classList.add("locked");
 
   function frame(now) {
     const dt = Math.min(0.05, (now - lastT) / 1000);
     lastT = now;
-    if (!G.done || G.finishT < 3) G.step(dt);
-    if (!G.done) requestAnimationFrame(frame);
+    G.step(dt);
+    glitterEl.classList.add("live");              // the canvas draws the card from now on (style.css did until here)
+    if (!G.done && !glitterEl.hidden) requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
 
-  // swipe the glitter away; a tap opens straight away. The song starts softly with that first touch (browsers allow
-  // sound only inside a tap: pointerdown counts for a mouse; a finger only arms it, and its pointerup / touchend
-  // starts it, and if iOS didn't count the swipe, the guest's next tap anywhere does: see music.js).
-  let lastPt = null, downAt = 0;
+  // A tap opens at once; a swipe brushes the glitter aside and opens as the finger lifts, the lift being what browsers
+  // count as a tap (a mouse alike; Enter or Space from a keyboard). A slow little brush that clears too little glitter
+  // waits for more.
+  let lastPt = null, downAt = 0, moved = 0;
   glitterEl.addEventListener("pointerdown", (e) => {
-    e.pointerType === "mouse" ? music.start() : music.arm();
     lastPt = { x: e.offsetX, y: e.offsetY };
     downAt = performance.now();
+    moved = 0;
   });
   glitterEl.addEventListener("pointermove", (e) => {
-    if (!lastPt) return;
+    if (!lastPt || state !== "intro") return;
     const dx = e.offsetX - lastPt.x, dy = e.offsetY - lastPt.y;
-    G.swipe(e.offsetX, e.offsetY, dx, dy);
+    moved += Math.abs(dx) + Math.abs(dy);
+    G.swipe(e.offsetX, e.offsetY, dx, dy);        // past a fifth of the glitter, the rest flies off (G.finish)
     lastPt = { x: e.offsetX, y: e.offsetY };
   });
   glitterEl.addEventListener("pointerup", () => {
-    music.start();
-    const tap = performance.now() - downAt < 250;
+    if (lastPt && (moved < 14 || performance.now() - downAt < 250 || G.finishing)) open();
     lastPt = null;
-    if (tap) G.finish();
   });
+  glitterEl.addEventListener("pointercancel", () => { lastPt = null; });
+  glitterEl.addEventListener("touchend", () => { if (G.finishing) open(); });   // the same lift, should pointerup not count
+  glitterEl.addEventListener("click", open);
+  glitterEl.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+  });
+  G.onfinish = () => glitterEl.classList.add("fly");      // its words fade as the sparkles fly off
+  G.ondone = hideGlitter;
 
-  G.onfinish = () => {
-    glitterEl.classList.add("fly");
-    setTimeout(openCurtains, reduced ? 0 : 900);   // the closed velvet shows under the glitter, then parts
-  };
-  G.ondone = () => {
-    glitterEl.classList.add("gone");
-    setTimeout(() => { glitterEl.hidden = true; }, 1300);
-  };
+  // INTRO -> OPENING, inside the guest's gesture. Any later call does nothing (the retries are below and in music.js).
+  function open() {
+    if (state !== "intro") return;
+    state = "opening";
+    music.start();                                // the song,
+    stage.classList.add("hold");                  // the dance (hidden on its closed curtains while the glitter flies),
+    playDance();
+    G.finish();                                   // the glitter a swipe left flies off too,
+    glitterEl.classList.add("open");              // and lets every tap through from now on
+    if (document.activeElement === glitterEl) glitterEl.blur();
+    glitterEl.removeAttribute("tabindex");
+    glitterEl.setAttribute("aria-hidden", "true");
+    setTimeout(rollCurtains, reduced ? 0 : 900);
+    setTimeout(hideGlitter, 3200);                // backstop for the canvas's own end (G.ondone)
+  }
+  function hideGlitter() {
+    if (glitterEl.classList.contains("gone")) return;
+    glitterEl.classList.add("gone");              // style.css fades it out in 1.2 s
+    const drop = () => { glitterEl.hidden = true; };
+    glitterEl.addEventListener("transitionend", (e) => { if (e.target === glitterEl) drop(); });
+    setTimeout(drop, 1400);
+  }
 
-  // the dance video (v_3, 2026-12-18: the 31.33 s AI tango, its 8.3 s opening played in 5 s; v_2's 2 s was "not
+  // Phones may refuse to start a video outside a tap (an iPhone in Low Power or Low Data Mode, even a muted one): a
+  // refused video is started again inside the guest's next tap, wherever it lands.
+  const retries = new Map();                      // refused video -> how to start it again
+  function playVideo(v, retry, refused) {
+    const p = v.play();
+    if (p && p.catch) p.catch((err) => {
+      if ((err && err.name === "AbortError") || !v.paused) return;   // a pause, or a newer play() that went through
+      retries.set(v, retry);
+      if (refused) refused();
+    });
+  }
+  ["pointerup", "touchend", "click", "keydown"].forEach((t) => document.addEventListener(t, () => {
+    if (state === "opening" && dance.paused) retries.set(dance, playDance);   // refused a moment ago, in this same lift
+    if (!retries.size) return;
+    const again = [...retries.values()];
+    retries.clear();
+    again.forEach((f) => f());
+  }, { capture: true, passive: true }));
+
+  // the dance (v_3, 2026-12-18: the 31.33 s AI tango, its 8.3 s opening played in 5 s; v_2's 2 s was "not
   // good"): its curtains open and the camera travels in once, then frame 150 (5.0 s, the dance's first step) to the
   // end loops seamlessly: the last 5 s glide back into that frame's hold (ai_research wedding README 3.23-3.25). The
   // web copy has a keyframe exactly there, so the jump back is a quick seek; it is made while the last frame shows
   // (requestVideoFrameCallback), so that frame is not held; `ended` as the fallback. 5.001 lies inside frame 150.
-  const dance = $("#stOpen");
+  // v_4: the opening gesture starts it hidden (.hold, the stage showing the same closed curtains as its background);
+  // 0.9 s on it goes back to its first frame and shows, so the curtains part just as before. A playing video needs no
+  // further permission, so no timer can be refused. Should the phone refuse it all the same, the stage shows the
+  // dance's first step as a still (.still) rather than the closed curtains, the page opens after 4 s, and the next tap
+  // plays the dance from that step.
   const LOOP_FROM = 5.001;
-  const loopBack = () => { dance.currentTime = LOOP_FROM; dance.play().catch(() => {}); unlock(); };
+  const playDance = () => playVideo(dance, resumeDance, () => { if (state === "invitation") stillStage(); });
+  function resumeDance() {
+    if (stage.classList.contains("still")) {
+      if (dance.currentTime < LOOP_FROM) dance.currentTime = LOOP_FROM;
+      dance.addEventListener("playing", () => stage.classList.remove("still"), { once: true });
+    }
+    playDance();
+  }
+  function stillStage() {
+    if (stage.classList.contains("still") || !dance.paused) return;
+    stage.classList.add("still");
+    stage.classList.remove("hold");
+    writeNames();
+    setTimeout(unlock, 4000);
+  }
+  const loopBack = () => { dance.currentTime = LOOP_FROM; playDance(); unlock(); };
   dance.addEventListener("ended", loopBack);
   if ("requestVideoFrameCallback" in HTMLVideoElement.prototype) {
     const watch = (now, meta) => {
@@ -226,6 +301,36 @@
       dance.requestVideoFrameCallback(watch);
     };
     dance.requestVideoFrameCallback(watch);
+  }
+  // back from another app or tab, the dance carries on (should the phone want a tap for that, the retry takes it)
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && state === "invitation" && dance.paused && !retries.has(dance)) playDance();
+  });
+
+  // OPENING -> INVITATION, 0.9 s after the gesture: the curtains part, the names come on the dance's bar lines, the
+  // song's button shows; the page may scroll on at the dance's first loop (counted down in the corner), and in any
+  // case 40 s on, or 9 s on if the dance hasn't got going (slow data).
+  function rollCurtains() {
+    if (state !== "opening") return;
+    state = "invitation";
+    stage.classList.add("opened");
+    music.showButton();
+    startDust();
+    setTimeout(writeNames, 2000);                 // slow data: the names come over the poster anyway
+    setTimeout(unlock, 40000);
+    setTimeout(() => { if (dance.currentTime < 1) unlock(); }, 9000);
+    if (retries.has(dance) && dance.paused) { stillStage(); return; }
+    const show = () => {
+      if (!stage.classList.contains("hold")) return;
+      stage.classList.remove("hold");
+      if (!dance.paused && dance.readyState > 2) writeNames();
+      else dance.addEventListener("playing", writeNames, { once: true });
+    };
+    if (dance.currentTime > 0.04) {               // it ran under the glitter: back to the closed curtains, then show
+      dance.addEventListener("seeked", show, { once: true });
+      dance.currentTime = 0;
+      setTimeout(show, 700);
+    } else show();
   }
   // The names are written on the waltz's bar lines (every 1.5 s of video time: 1.0, 2.5, 4.0 ... s, see style.css),
   // so they wait for the video to really play; on slow data they start after 2 s anyway, over the poster.
@@ -237,13 +342,12 @@
   // v_2 (2026-12-18, user: "add one counter, after 25-30 seconds they can scroll ... we have to let them watch the
   // video and let them know scroll below too"): the page stays put while the dance plays through once (31 s), with a
   // ring at the bottom counting down; when the dance loops for the first time the "Scroll" hint takes its place and
-  // the page starts bouncing. The count runs on the video's own clock (it waits while the video buffers); scrolling
-  // opens anyway 40 s after the curtains, for slow connections. (Before: 9.5 s after the names began.)
+  // the page starts bouncing. The count runs on the video's own clock (it waits while the video buffers).
   let unlocked = false;
   const count = $("#scrollCount"), countN = $("#scrollCountN"), arc = $("#scrollArc");
   const ARC = 100.53;                             // 2 pi r, r = 16
   function tick() {
-    if (unlocked || !opened) return;
+    if (unlocked || state !== "invitation" || stage.classList.contains("hold")) return;
     const total = dance.duration || 31.33;
     const left = Math.max(0, total - dance.currentTime);
     countN.textContent = Math.max(1, Math.ceil(left));
@@ -270,24 +374,14 @@
     setTimeout(() => nudge(n + 1), 6000);
   }
   addEventListener("scroll", () => { if (scrollY > 20) app.classList.remove("nudge"); }, { passive: true });
-  function openCurtains() {
-    if (opened) return;
-    opened = true;
-    dance.addEventListener("playing", writeNames, { once: true });
-    dance.play().catch(() => {});
-    setTimeout(writeNames, 2000);
-    setTimeout(unlock, 40000);                    // slow connections: the dance may not get through in time
-    stage.classList.add("opened");
-    music.showButton();
-    startDust();
-  }
 
   // dust drifting up through the light, in two bands beside the couple (they dance in the middle 25-78 % of the
-  // width), so nothing is ever drawn across them
+  // width), so nothing is ever drawn across them; v_4: only while the stage is on screen
   function startDust() {
-    if (reduced) return;
+    if (reduced || startDust.on) return;
+    startDust.on = true;
     const c = $("#dust"), ctx = c.getContext("2d");
-    let w = 0, h = 0;
+    let w = 0, h = 0, run = false, t0 = 0;
     const size = () => {
       const r = c.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
       w = r.width; h = r.height;
@@ -302,8 +396,8 @@
       vx: (Math.random() - 0.5) * 3, vy: -(5 + Math.random() * 14), s: 0.6 + Math.random() * 1.5,
       ph: Math.random() * 6.283, sp: 1 + Math.random() * 3, age: 0 });
     const motes = Array.from({ length: 70 }, () => spawn(true));
-    let t0 = performance.now();
-    (function step(now) {
+    function step(now) {
+      if (!run) return;
       const dt = Math.min(0.05, (now - t0) / 1000);
       t0 = now;
       ctx.clearRect(0, 0, w, h);
@@ -318,7 +412,12 @@
       }
       ctx.globalAlpha = 1;
       requestAnimationFrame(step);
-    })(t0);
+    }
+    new IntersectionObserver((entries) => {
+      const on = entries[entries.length - 1].isIntersecting;
+      if (on && !run) { run = true; t0 = performance.now(); requestAnimationFrame(step); }
+      run = on;
+    }).observe(stage);
   }
   $("#scrollHint").addEventListener("click", () => $("#letter").scrollIntoView({ behavior: "smooth" }));
   $("#replay").addEventListener("click", () => { scrollTo(0, 0); location.reload(); });
@@ -458,14 +557,22 @@
     const arch = $("#venueArch"), frame = $("#venueFrame"), c = $("#petals"), ctx = c.getContext("2d");
     const vm = $("#varmala");                // the varmala starts when the hall comes into view, then loops:
     const vmFade = arch.querySelector(".vm-fade");
+    const playVm = () => playVideo(vm, playVm);   // (a phone that refuses it plays it at the guest's next tap)
     // it ends on the garlanded couple: hold that last frame 0.5 s, dissolve to the opening frame, play again
     vm.addEventListener("ended", () => setTimeout(() => {
       vmFade.classList.add("on");
-      setTimeout(() => { vm.currentTime = 0; vm.play().catch(() => {}); }, 750);
+      setTimeout(() => { vm.currentTime = 0; playVm(); }, 750);
     }, 500));
     vm.addEventListener("playing", () => vmFade.classList.remove("on"));
+    // v_4: the film and its poster load only as the hall nears (they came with the page before)
     new IntersectionObserver((es, ob) => {
-      if (es.some((e) => e.isIntersecting)) { vm.play().catch(() => {}); ob.disconnect(); }
+      if (!es.some((e) => e.isIntersecting)) return;
+      ob.disconnect();
+      vm.poster = vm.dataset.poster;
+      vm.preload = "auto";
+    }, { rootMargin: "100% 0px" }).observe(arch);
+    new IntersectionObserver((es, ob) => {
+      if (es.some((e) => e.isIntersecting)) { playVm(); ob.disconnect(); }
     }, { threshold: 0.5 }).observe(arch);
     if (reduced) return;
     let w = 0, h = 0, run = false;

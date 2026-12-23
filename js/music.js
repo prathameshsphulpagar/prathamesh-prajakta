@@ -3,21 +3,28 @@
  * the choice is remembered on that phone.
  *
  * A plain audio element, no Web Audio: on iPhones an audio element plays even with the ring/silent switch on silent
- * (Web Audio is muted there on many phones), and it starts reliably from a tap. On computers and Android it fades in
- * softly to 70 %; iPhones keep a page's volume at the phone's own, so there it simply plays (a page can't change the
- * phone's volume either way).
+ * (Web Audio is muted there on many phones), and it starts reliably from a tap. On computers and Android it comes in
+ * at half its level and rises to 70 % in 1.5 s; iPhones keep a page's volume at the phone's own, so there it simply
+ * plays (a page can't change the phone's volume either way).
+ *
+ * v_4 (2026-12-23): app.js calls start() inside the opening tap or swipe itself (v_3 only "armed" the song on a
+ * finger's touch and needed its lift, or a second tap, to count), always on this one element. Should the phone still
+ * hold it back, the button pulses with "Tap for music" under it, and the guest's next tap anywhere starts it. The
+ * song downloads once the page has (3.7 MB, it raced the dance video before), or at that tap if it comes first.
  */
 (() => {
   "use strict";
-  const SRC = "assets/audio/song.mp3", LEVEL = 0.7, FADE_IN = 4, KEY = "pp-music-off";
+  const SRC = "assets/audio/song.mp3", LEVEL = 0.7, START = 0.35, KEY = "pp-music-off";
   const btn = document.getElementById("sound");
   const audio = new Audio();
   audio.preload = "auto";
   audio.loop = true;
   audio.setAttribute("playsinline", "");
-  audio.src = SRC;
-  let on = true, wanted = false, fadeTimer = 0;
+  let on = true, wanted = false, fadeTimer = 0, ownPause = false;
   try { on = localStorage.getItem(KEY) !== "1"; } catch (e) { /* private mode */ }
+
+  const load = () => { if (!audio.getAttribute("src")) audio.src = SRC; };
+  addEventListener("load", () => setTimeout(load, 1500), { once: true });
 
   // Volume fades (ignored on iPhones, where the song just plays at the phone's volume).
   function fadeTo(to, sec, then) {
@@ -31,31 +38,40 @@
   }
   function play(fade) {
     if (!on) return;
+    load();
     clearInterval(fadeTimer);                     // also cancels a fade-out that was about to pause it
-    if (audio.paused) audio.volume = 0;
+    if (audio.paused) audio.volume = START;
+    audio.muted = false;
     const p = audio.play();
     if (p && p.then) p.then(() => fadeTo(LEVEL, fade), show);
     else fadeTo(LEVEL, fade);
+    show();
   }
-  function fadeOut(sec) { fadeTo(0, sec, () => audio.pause()); }
+  function pause() { if (!audio.paused) { ownPause = true; audio.pause(); } }
+  function fadeOut(sec) { fadeTo(0, sec, pause); }
 
   function show() {
     if (!btn) return;
     const playing = on && !audio.paused;
-    btn.classList.toggle("ask", wanted && on && audio.paused);   // pulses while the song waits for a tap
+    btn.classList.toggle("ask", wanted && on && audio.paused);   // pulses, "Tap for music" under it (style.css)
     btn.classList.toggle("off", !playing);
     btn.setAttribute("aria-pressed", String(playing));
     btn.setAttribute("aria-label", playing ? "Turn the music off" : "Turn the music on");
   }
   audio.addEventListener("play", show);
-  audio.addEventListener("pause", show);
+  audio.addEventListener("pause", () => {
+    // paused by the phone (a call, the lock-screen controls): taps on the page no longer bring it back, the button does
+    if (!ownPause && !document.hidden) wanted = false;
+    ownPause = false;
+    show();
+  });
 
   // Browsers allow sound only inside a real tap (click, pointerup or touchend from a finger, a key; never pointerdown
-  // or touchstart on a phone), and iPhones don't count every swipe as one. So once the guest has touched the glitter,
-  // every tap anywhere starts the song if it isn't playing yet. Taps on the music button are left to the button.
+  // or touchstart on a phone). So once the song is wanted and held back, every tap anywhere starts it; scrolling or
+  // tapping never restarts a song that plays. Taps on the music button are left to the button.
   ["click", "pointerup", "touchend", "keydown"].forEach((g) => document.addEventListener(g, (e) => {
     if (!wanted || !on || !audio.paused || (btn && btn.contains(e.target))) return;
-    play(FADE_IN);
+    play(1.5);
   }, { capture: true, passive: true }));
 
   btn && btn.addEventListener("click", () => {
@@ -66,17 +82,15 @@
     show();
   });
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) { clearInterval(fadeTimer); audio.pause(); }
+    if (document.hidden) { clearInterval(fadeTimer); pause(); }
     else if (wanted && on) play(1.5);             // may need the guest's next tap on a phone (handled above)
   });
   show();
 
   window.WeddingMusic = {
-    // The guest's finger touched the glitter: the song is wanted, and their next real tap starts it.
-    arm() { wanted = true; show(); },
-    // From the opening tap or swipe (browsers allow sound only inside one): starts soft.
-    start() { wanted = true; if (on && audio.paused) play(FADE_IN); },
-    // Show the button once the invitation is open (tapping it also starts the song if the phone blocked it).
+    // From inside the opening tap or swipe (browsers allow sound only there).
+    start() { wanted = true; if (on && audio.paused) play(1.5); },
+    // Show the button once the invitation is open (tapping it also starts the song if the phone held it back).
     showButton() { btn && btn.classList.add("on"); show(); },
   };
 })();
