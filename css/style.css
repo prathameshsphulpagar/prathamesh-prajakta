@@ -270,7 +270,7 @@ a { color: inherit; }
    #calSticky (wine velvet, the title and the calendar) fills the screen and stays pinned while the guest scrolls
    through it, and app.js turns the pages from the scroll position. Only where app.js finds sticky and overflow: clip
    and the calendar fits the screen (.scrub) */
-#dates.scrub .cal-track { height: 380vh; height: 380svh; }   /* v_5.1: a longer stretch, a slower dance */
+#dates.scrub .cal-track { height: 440vh; height: 440svh; }   /* v_5.1: a longer stretch, a slower dance; v_5.4: + a rest of 60svh on February */
 #dates.scrub .cal-sticky { position: -webkit-sticky; position: sticky; top: 0; min-height: 100vh; min-height: 100svh;
   display: flex; flex-direction: column; justify-content: center; padding-bottom: 52px; }   /* clear of the Reply button */
 .cal-sticky { position: relative; margin: 0 -22px; padding: 0 22px; }

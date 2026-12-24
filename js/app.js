@@ -540,17 +540,17 @@
   // the 3D turn; ?calflat draws the same dance flat (scaleX), should a phone ever draw the 3D one wrong
   const CAL_3D = !/[?&]calflat\b/.test(location.search) && !!window.CSS && CSS.supports("transform", "perspective(10px) rotateY(10deg)");
   // v_5.1 (user: "the mirror rotation is happning so fast / make it in controlled way it should look plesent"): longer
-  // bars on a longer stretch (style.css 380svh), a gentle sine turn instead of the dancer's fast spotting, and the frame
+  // bars on a longer stretch (style.css 440svh), a gentle sine turn instead of the dancer's fast spotting, and the frame
   // loop below never runs the whole stretch in under about 6 s
   const BARS = [[0.05, 0.37, 1], [0.43, 0.75, -1]];      // [start, end, direction]: a natural turn, then a reverse turn
   const BOW = [0.75, 0.80], FIN = [0.80, 0.97];           // February's curtsy; the circles, the note, the petals
-  let pinned = false, stickyH = 0, K = 0.39, MW = 300, PERSP = 1200, FL = { rx: 1, ry: 1 };
+  const HOLD = 0.6;                                        // the rest on February: 0.6 of a screen (style.css 440svh)
+  let pinned = false, stickyH = 0, holdPx = 0, K = 0.39, MW = 300, PERSP = 1200, FL = { rx: 1, ry: 1 };
   function calMeasure() {
     pinned = canPin && stageEl.offsetHeight + 52 <= document.documentElement.clientHeight * 0.97;   // + the Reply button
     datesEl.classList.toggle("scrub", pinned);
     stickyH = stickyEl.offsetHeight;
-    fenceY = pinned ? track.getBoundingClientRect().top + scrollY + track.offsetHeight - stickyH : 1e9;   // the stretch's end
-    fenceLastY = scrollY;
+    holdPx = HOLD * stickyH;                                // the rest on February at the end of the stretch
     // the medallion's scale (CSS px per px of medallion.webp) and everything the frames need, so they read no layout
     K = calEl.offsetWidth / 784; MW = 768 * K; PERSP = 4 * MW;
     const cx = calEl.offsetWidth / 2, cy = 1094 * K;
@@ -565,7 +565,7 @@
   function calProgress() {
     if (pinned) {
       const r = track.getBoundingClientRect();
-      return clamp01(-r.top / Math.max(1, r.height - stickyH));
+      return clamp01(-r.top / Math.max(1, r.height - stickyH - holdPx));   // February from the start of the rest on
     }
     const r = calEl.getBoundingClientRect(), vh = document.documentElement.clientHeight;
     return clamp01((vh * 0.8 - r.top) / (vh * 0.6));      // unpinned: from its top at 80 % of the screen to 20 %
@@ -679,7 +679,8 @@
     calT = now;
     if (calCur < 0) calCur = goal;
     else {
-      const cap = MAXRATE * (1 + 3 * Math.max(0, Math.abs(goal - calCur) - 0.25)) * dt / 1000;
+      const fast = goal >= 0.999 ? 1.5 : 1;                 // resting at the end, held: February comes a little sooner
+      const cap = MAXRATE * fast * (1 + 3 * Math.max(0, Math.abs(goal - calCur) - 0.25)) * dt / 1000;
       calCur += Math.max(-cap, Math.min(cap, (goal - calCur) * (1 - Math.exp(-dt / 200))));
     }
     if (Math.abs(goal - calCur) < 0.0008) { calCur = goal; calShown = -1; }   // arrived: draw exactly this point (same picture both ways)
@@ -696,24 +697,26 @@
   // guest scrolls again to go on. Once the dance has caught up, nothing is stopped. Not a CSS scroll snap: on iPhones
   // scroll-snap-stop has been passed over during momentum, and snapping the page can end momentum everywhere (WebKit bugs
   // 228686, 243582). The site's own jumps past it (the Reply link, keyboard Tab) pass freely.
-  let fenceY = 1e9, fenceLastY = -1, fencePass = 0, holdUntil = 0;
-  const coarse = matchMedia("(pointer: coarse)").matches, rootEl = document.documentElement;
+  // v_5.4 (user, with a screen recording: "when i scroll down it start to vibrate"): the v_5.3 fence sat exactly where
+  // the calendar unpins, so each fling went a few pixels past it, the scene moved up and was snapped back, again and again
+  // while the dance finished: the shaking. And its place was measured once at load, before the envelope picture above
+  // had arrived, so on a phone it sat too high, in January. Now the end is read live at every scroll, and the stretch
+  // ends in a rest (HOLD screens, style.css) where the scene stays pinned on February: the fence turns the page back
+  // into that rest well before anything on screen has moved, so the turn-back cannot be seen even if a phone's fling
+  // keeps pushing (nothing else is done to the page: making it briefly unscrollable can resize Safari's bars)
+  let fencePass = 0;
+  const rootEl = document.documentElement;
   const jumpTo = (y) => {                                  // at once, whatever html's smooth scroll-behavior says
     rootEl.style.scrollBehavior = "auto";
     scrollTo(0, y);
     rootEl.style.scrollBehavior = "";
   };
   function calFence() {
-    if (!pinned) return;
-    const y = scrollY, now = performance.now();
-    if (now < holdUntil) { if (y > fenceY + 1) jumpTo(fenceY); }   // held: the fling runs out against the fence
-    else if (fenceLastY >= 0 && fenceLastY <= fenceY + 1 && y > fenceY + 1 && calCur >= 0 && calCur < 0.995 && now > fencePass) {
-      holdUntil = now + 650;
-      jumpTo(fenceY);
-      if (coarse) { rootEl.style.overflow = "hidden"; setTimeout(() => { rootEl.style.overflow = ""; }, 650); }
-      calKick();
-    }
-    fenceLastY = scrollY;
+    if (!pinned || !(calCur >= 0 && calCur < 0.995) || performance.now() < fencePass) return;   // the dance is not behind
+    const left = track.getBoundingClientRect().bottom - stickyH;   // how much rest is still below; under 0 it unpins
+    if (left >= holdPx * 0.45) return;
+    jumpTo(scrollY - (holdPx * 0.85 - left));             // back into the rest: the same picture on screen
+    calKick();
   }
   document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest('a[href^="#"]')) fencePass = performance.now() + 4000; }, true);
   addEventListener("keydown", (e) => { if (e.key === "Tab") fencePass = performance.now() + 1500; });
