@@ -13,7 +13,7 @@ window.INVITE = {
  "date_short": "10 · 02 · 2027",
  "venue_short": "Shree Ganesh Garden Lawns, Pune",
  "letter_title": "Dear family and friends",
- "letter_body": "With the blessings of our elders and the love of our families, we are beginning a new journey together. It would mean the world to us to have you by our side, for the rituals, the music and every happy moment in between. Please join us.",
+ "letter_body": "With the blessings of our elders and the love of our families, we are beginning a new journey together. It would be our privilege to have you by our side, for the rituals, the music and every happy moment in between. Please join us.",
  "letter_sign": "Prathamesh & Prajakta",
  "save_title": "Save the date",
  "save_sub": "Turn the pages to our day",
