@@ -466,11 +466,14 @@ dialog .link { display: block; margin: 12px auto 0; color: var(--ink); }
 /* countdown: gold Cormorant numerals in small velvet frames, Great Vibes labels */
 .countdown { margin: 28px auto 8px; text-align: center; }
 .cd-title { font-size: clamp(29px, 8.6vw, 34px); color: var(--gold-l); margin: 0 0 12px; line-height: 1.1; }
-.cd-row { display: flex; justify-content: center; align-items: flex-start; gap: 5px; perspective: 400px; }
-.cd-unit { perspective: 300px; min-width: 62px; padding: 11px 5px 7px; border: 1px solid rgba(240, 198, 110, .6); border-radius: 12px;
+/* v_5: six units in one row, years to seconds, the sign in front: "−" before the muhurta, "+" after it */
+.cd-row { display: flex; justify-content: center; align-items: flex-start; gap: 4px; perspective: 400px; }
+.cd-sign { flex: none; width: 16px; padding-top: 11px; font-family: var(--serif); font-weight: 600; font-size: clamp(26px, 8vw, 32px);
+  line-height: 1; color: var(--gold-l); text-shadow: 0 0 6px rgba(240, 198, 110, .35); }
+.cd-unit { flex: 1 1 0; min-width: 0; max-width: 52px; padding: 9px 1px 6px; border: 1px solid rgba(240, 198, 110, .6); border-radius: 11px;
   background: linear-gradient(180deg, rgba(74, 8, 14, .85), rgba(28, 2, 5, .92));
   box-shadow: inset 0 0 0 3px rgba(240, 198, 110, .07), inset 0 1px 0 rgba(255, 230, 170, .25), 0 8px 18px rgba(0, 0, 0, .35); }
-.cd-num { display: inline-block; font-family: var(--serif); font-weight: 600; font-size: 34px; line-height: 1;
+.cd-num { display: inline-block; font-family: var(--serif); font-weight: 600; font-size: clamp(22px, 7vw, 29px); line-height: 1;
   letter-spacing: .03em; font-variant-numeric: lining-nums tabular-nums;
   background: linear-gradient(180deg, #fff6dc 8%, #f3cf7c 52%, #b9852c 96%); -webkit-background-clip: text;
   background-clip: text; color: transparent; filter: drop-shadow(0 0 6px rgba(240, 198, 110, .35)); }
@@ -479,9 +482,14 @@ dialog .link { display: block; margin: 12px auto 0; color: var(--ink); }
 .cd-flip { display: inline-block; }
 .cd-flip.tick { animation: cdTick .6s cubic-bezier(.2, .8, .3, 1); }
 @keyframes cdTick { from { transform: rotateX(70deg) translateY(-20%); opacity: .3; } to { transform: none; opacity: 1; } }
-.cd-lab { display: block; margin-top: 7px; font-family: var(--script); font-size: 19px; color: #f2d6b8; }
-.cd-sep { font-family: var(--serif); font-weight: 600; font-size: 28px; color: var(--gold-l); padding-top: 10px; opacity: .8; }
-.countdown.done .cd-row { display: none; }
+.cd-lab { display: block; margin-top: 6px; font-family: var(--script); font-size: clamp(12px, 3.9vw, 16px); color: #f2d6b8;
+  white-space: nowrap; }
+/* after the muhurta: the title turns (countdown_done), the clock counts up, and the couple's message rises into view */
+.cd-married { max-width: 330px; margin: 18px auto 0; font-style: italic; font-size: 18px; line-height: 1.5; color: #f6e3c4; }
+.countdown.wed .cd-married { animation: cdWed 2s ease .3s both; }
+.countdown.wed .cd-title { animation: cdGlow 2.6s ease both; }
+@keyframes cdWed { from { opacity: 0; transform: translateY(12px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes cdGlow { 0% { text-shadow: none; } 45% { text-shadow: 0 0 18px rgba(240, 198, 110, .95); } 100% { text-shadow: 0 0 6px rgba(240, 198, 110, .35); } }
 
 /* venue video with petals falling beside and behind the arch (app.js sizes the canvas to the arch's height) */
 #venueArch { position: relative; z-index: 1; }
@@ -534,5 +542,6 @@ dialog .link { display: block; margin: 12px auto 0; color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal, .timeline li { transition: none; }
-  .scroll-hint.on i, .scroll-hint i::before, .g-swipe i, .env-heart, #venueArch, .sound.on.ask, .cd-flip.tick { animation: none; }
+  .scroll-hint.on i, .scroll-hint i::before, .g-swipe i, .env-heart, #venueArch, .sound.on.ask, .cd-flip.tick,
+  .countdown.wed .cd-married, .countdown.wed .cd-title { animation: none; }
 }

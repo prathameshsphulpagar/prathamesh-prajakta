@@ -75,7 +75,7 @@ window.INVITE = {
    ]
   }
  ],
- "countdown_to": "2027-02-10T11:30:00+05:30",
+ "countdown_to": "2026-12-24T13:30:00+05:30",
  "venue": {
   "name": "Shree Ganesh Garden Lawns & Banquet",
   "address": "Sinhgad Rd, near Nanded, Nanded Fata, Pandurang Industrial Area, Nanded, Pune, Maharashtra 411068",
@@ -94,5 +94,6 @@ window.INVITE = {
  "schedule_title": "The celebrations",
  "schedule_sub": "How our days will unfold",
  "countdown_title": "Counting down to our forever",
- "countdown_done": "Today we become one"
+ "countdown_done": "Our forever has begun",
+ "countdown_married": "Seven steps, seven promises, one forever. Prathamesh & Prajakta are now husband and wife. Thank you for the love and blessings that carried us here — from this moment, this clock counts every second of our life together."
 };

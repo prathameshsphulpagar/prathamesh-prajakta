@@ -14,7 +14,7 @@
   <!-- v_4: the two fonts the glitter card is written in, fetched with the page (WOFF2 subsets, 100 KB together) -->
   <link rel="preload" href="assets/fonts/GreatVibes-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/CormorantGaramond-Italic-VF.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=f0b0c8eb">
+  <link rel="stylesheet" href="css/style.css?v=a51ff177">
 </head>
 <body>
   <main id="app">
@@ -151,17 +151,19 @@
           </div>
         </div>
       </div>
+      <!-- v_5: years to seconds, "−" before the muhurta and "+" after it, then a message from the couple (app.js) -->
       <div class="countdown reveal" id="countdown" role="timer" aria-live="off">
         <p class="cd-title script" data-k="countdown_title"></p>
         <div class="cd-row">
-          <div class="cd-unit"><span class="cd-flip"><span class="cd-num" data-u="d">000</span></span><span class="cd-lab">Days</span></div>
-          <span class="cd-sep">:</span>
+          <span class="cd-sign" id="cdSign" aria-hidden="true">&minus;</span>
+          <div class="cd-unit"><span class="cd-flip"><span class="cd-num" data-u="y">0</span></span><span class="cd-lab">Years</span></div>
+          <div class="cd-unit"><span class="cd-flip"><span class="cd-num" data-u="mo">00</span></span><span class="cd-lab">Months</span></div>
+          <div class="cd-unit"><span class="cd-flip"><span class="cd-num" data-u="d">00</span></span><span class="cd-lab">Days</span></div>
           <div class="cd-unit"><span class="cd-flip"><span class="cd-num" data-u="h">00</span></span><span class="cd-lab">Hours</span></div>
-          <span class="cd-sep">:</span>
           <div class="cd-unit"><span class="cd-flip"><span class="cd-num" data-u="m">00</span></span><span class="cd-lab">Minutes</span></div>
-          <span class="cd-sep">:</span>
           <div class="cd-unit"><span class="cd-flip"><span class="cd-num" data-u="s">00</span></span><span class="cd-lab">Seconds</span></div>
         </div>
+        <p class="cd-married" id="cdMarried" hidden></p>
       </div>
       <div class="reveal btn-row"><button class="pill gold" data-action="calendar">Add to my calendar</button></div>
     </section>
@@ -255,8 +257,8 @@
   <div class="toast" id="toast" role="status"></div>
 
   <!-- v_4: deferred: fetched alongside the page, run (in this order) once it is parsed -->
-  <script src="js/details.js?v=cd37579e" defer></script>
+  <script src="js/details.js?v=f097e6f8" defer></script>
   <script src="js/music.js?v=778b2698" defer></script>
-  <script src="js/app.js?v=d5e4067d" defer></script>
+  <script src="js/app.js?v=25e7e663" defer></script>
 </body>
 </html>

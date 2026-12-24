@@ -608,21 +608,51 @@
     $("#pearls").innerHTML = '<defs><radialGradient id="pg" cx="35%" cy="30%"><stop offset="0" stop-color="#fffaf0"/><stop offset=".55" stop-color="#f1e2c4"/><stop offset="1" stop-color="#a88a5a"/></radialGradient></defs>' + svg;
   })();
 
-  // ------------------------------------------------------------------ countdown to the muhurta
+  // ------------------------------------------------------------------ countdown to the muhurta, then the time since
+  // v_5 (2026-12-24, user: "i want it in the format like minus year,month,day,hours,minites,seconds / after the 11.30
+  // at 10 feb 2027 it should become + time / and at this time marrage is complete so something like hearwelming text
+  // it should apear"): years, months, days, hours, minutes, seconds, counted as on a calendar in India's time (the
+  // muhurta's own clock, +05:30, no daylight saving): "−" until countdown_to, "+" from then on, when the title turns
+  // to countdown_done and countdown_married rises into view
   (() => {
     const el = $("#countdown");
     const end = new Date(D.countdown_to).getTime();
-    const units = { d: $('[data-u="d"]', el), h: $('[data-u="h"]', el), m: $('[data-u="m"]', el), s: $('[data-u="s"]', el) };
+    const IST = 330 * 6e4;
+    const units = {};
+    $$("[data-u]", el).forEach((n) => { units[n.dataset.u] = n; });
+    const signEl = $("#cdSign"), marriedEl = $("#cdMarried"), titleEl = $(".cd-title", el);
     const pad = (n, k = 2) => String(n).padStart(k, "0");
+    // from a to b (a <= b, ms): whole calendar months first (a day that a shorter month lacks becomes its last day),
+    // then what is left in days, hours, minutes and seconds
+    function span(a, b) {
+      const A = new Date(a + IST), B = b + IST;            // read with getUTC*: the wall clock in India
+      const plus = (k) => {
+        const t = new Date(A.getTime()), day = t.getUTCDate();
+        t.setUTCDate(1);
+        t.setUTCMonth(t.getUTCMonth() + k);
+        t.setUTCDate(Math.min(day, new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate()));
+        return t.getTime();
+      };
+      const Bd = new Date(B);
+      let months = (Bd.getUTCFullYear() - A.getUTCFullYear()) * 12 + Bd.getUTCMonth() - A.getUTCMonth();
+      let from = plus(months);
+      while (months > 0 && from > B) from = plus(--months);
+      const s = Math.floor((B - from) / 1000);
+      return { y: Math.floor(months / 12), mo: months % 12, d: Math.floor(s / 86400), h: Math.floor(s / 3600) % 24,
+        m: Math.floor(s / 60) % 60, s: s % 60 };
+    }
+    let wed = null;
     function tick() {
-      const ms = end - Date.now();
-      if (!(ms > 0)) {
-        el.classList.add("done");
-        $(".cd-title", el).textContent = D.countdown_done;
-        return;
+      const now = Date.now(), after = now >= end;
+      if (after !== wed) {                                  // the first tick, and the moment itself
+        signEl.textContent = after ? "+" : "−";
+        titleEl.textContent = after ? D.countdown_done : D.countdown_title;
+        el.classList.toggle("wed", after);
+        if (after && D.countdown_married) { marriedEl.textContent = D.countdown_married; marriedEl.hidden = false; }
+        wed = after;
       }
-      const v = { d: pad(Math.floor(ms / 864e5), 2), h: pad(Math.floor(ms / 36e5) % 24), m: pad(Math.floor(ms / 6e4) % 60),
-        s: pad(Math.floor(ms / 1e3) % 60) };
+      const t = after ? span(end, now) : span(now, end);
+      const v = { y: String(t.y), mo: pad(t.mo), d: pad(t.d), h: pad(t.h), m: pad(t.m), s: pad(t.s) };
       for (const k in v) {
         if (units[k].textContent === v[k]) continue;
         units[k].textContent = v[k];
