@@ -23,7 +23,7 @@ window.INVITE = {
   {
    "date": "2027-02-09",
    "label": "Tuesday, 9 February 2027",
-   "title": "The evening before",
+   "title": "The engagement day",
    "calendar_start": "18:00",
    "calendar_end": "23:59",
    "events": [

@@ -170,6 +170,12 @@ a { color: inherit; }
 .satin { background: var(--oxblood) url("../assets/img/satin.jpg") center / cover;
   background-image: image-set(url("../assets/img/satin.webp") type("image/webp"), url("../assets/img/satin.jpg") type("image/jpeg")); }
 .satin.dark { background: linear-gradient(rgba(30, 2, 5, .55), rgba(30, 2, 5, .55)), var(--oxblood) url("../assets/img/satin.jpg") center / cover; }
+/* v_5.6 (user: "make all pages soomth color chnages between all of them"): the letter's satin fades into the wine
+   Save the date starts with (--oxblood); a background layer, so the envelope and the card keep their own colours */
+#letter.satin { background-image: linear-gradient(180deg, rgba(42, 3, 6, 0) 62%, var(--oxblood) 100%), url("../assets/img/satin.jpg");
+  background-image: linear-gradient(180deg, rgba(42, 3, 6, 0) 62%, var(--oxblood) 100%),
+    image-set(url("../assets/img/satin.webp") type("image/webp"), url("../assets/img/satin.jpg") type("image/jpeg"));
+  background-size: 100% 100%, cover; background-position: 0 0, center; background-repeat: no-repeat; }
 .wine { background: linear-gradient(180deg, var(--oxblood), var(--wine)); }
 .wine + .wine { background: linear-gradient(180deg, var(--wine), var(--oxblood)); }   /* v_4: no seam between the venue and the reply */
 .wine + .wine { padding-top: clamp(16px, 3vh, 32px); padding-top: clamp(16px, 3svh, 32px); }   /* v_4.2: the venue's padding is gap enough */
@@ -191,9 +197,11 @@ a { color: inherit; }
 /* v_4: the satin comes out of the stage's dark; as deep as Safari's bottom bar (100lvh - 100svh: the bars' height,
    0 on a computer) it stays dark, so on opening only dark lies under that bar (v_4.1: all of it; the satin's
    highlights still showed at the very bottom), then fades in 72 px */
-#letter::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 72px; pointer-events: none;
-  background: linear-gradient(#0b0102, rgba(11, 1, 2, 0));
-  height: calc(100lvh - 100svh + 72px); background: linear-gradient(#0b0102 calc(100lvh - 100svh), rgba(11, 1, 2, 0)); }
+/* v_5.6 (user: "make all pages soomth color chnages between all of them"): the fade is 170 px, not 72, so the satin's
+   bright folds glow in gradually below the dark stage instead of starting just under it */
+#letter::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 170px; pointer-events: none;
+  background: linear-gradient(#0b0102, rgba(11, 1, 2, .55) 45%, rgba(11, 1, 2, 0));
+  height: calc(100lvh - 100svh + 170px); background: linear-gradient(#0b0102 calc(100lvh - 100svh), rgba(11, 1, 2, .55) calc(100lvh - 100svh + 76px), rgba(11, 1, 2, 0)); }
 /* v_4.2 fix: as tall as its card (a fixed 2.3 x its width left empty satin above the card on wide phones and cut the
    card on narrow ones) */
 .envelope { --w: min(86vw, 390px); --pull: 0; position: relative; width: var(--w); overflow: hidden; }
@@ -475,10 +483,17 @@ a { color: inherit; }
   background: radial-gradient(circle, #fff6d6 0 16%, rgba(255, 220, 150, .9) 27%, rgba(255, 186, 110, .38) 50%, transparent 70%);
   transform: translateY(90px); opacity: .4; transition: transform 2.6s cubic-bezier(.2, .7, .2, 1), opacity 2.6s ease; }
 .cel-dawn.in .cel-sun { transform: none; opacity: 1; }
+/* v_5.6 (user: "from the wedding day to where is dengerus make it smooth"): the morning's light goes down through a
+   sunset into the wine Where starts with (its gradient begins at --oxblood), the sun sinking as it comes into view */
+.cel-dusk { position: relative; z-index: 1; height: 240px; margin: 0 -22px; overflow: hidden;
+  background: linear-gradient(180deg, var(--ivory) 0, #f7e2b8 14%, #efc08a 30%, #d98a58 46%, #a94e3d 62%, #6d1f26 78%, #3d0810 90%, var(--oxblood) 100%); }
+.cel-dusk.reveal { opacity: 1; transform: none; }
+.cel-dusk .cel-sun { top: 10px; bottom: auto; width: 170px; height: 170px; margin-left: -85px; transform: none; opacity: 1;
+  background: radial-gradient(circle, #fff1cc 0 14%, rgba(255, 196, 120, .85) 26%, rgba(240, 140, 80, .35) 50%, transparent 70%); }
+.cel-dusk.in .cel-sun { transform: translateY(28px); opacity: .7; }   /* its glow ends well inside the band: no clipped edge */
 /* the wedding day: morning, ivory and gold */
-.cel-morning { display: flow-root; z-index: 1; margin: 0 -22px; padding: 0 22px calc(22px + clamp(32px, 5vh, 56px)); color: var(--ink);   /* flow-root: the picture's margin stays inside (no night line above) */
+.cel-morning { display: flow-root; z-index: 1; margin: 0 -22px; padding: 0 22px 34px; color: var(--ink);   /* flow-root: the picture's margin stays inside (no night line above) */
   background: radial-gradient(90% 40% at 50% 0, rgba(255, 228, 170, .55), transparent 70%), var(--ivory); }
-.cel-morning { padding-bottom: calc(22px + clamp(32px, 5svh, 56px)); }
 .cel-morning .cel-hero { margin-top: 6px; box-shadow: 0 0 0 4px var(--ivory), 0 0 0 5px rgba(201, 161, 90, .7), 0 20px 36px -16px rgba(90, 58, 34, .55); }
 .cel-morning .cel-hero::after { background: radial-gradient(120% 90% at 50% 40%, transparent 60%, rgba(90, 58, 34, .25)); }
 .cel-morning .cel-title { color: var(--ruby); }
