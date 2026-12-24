@@ -77,7 +77,7 @@ window.INVITE = {
    "cal_note": "The wedding day"
   }
  ],
- "countdown_to": "2026-12-24T17:00:00+05:30",
+ "countdown_to": "2027-02-10T11:30:00+05:30",
  "venue": {
   "name": "Shree Ganesh Garden Lawns & Banquet",
   "address": "Sinhgad Rd, near Nanded, Nanded Fata, Pandurang Industrial Area, Nanded, Pune, Maharashtra 411068",
