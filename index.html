@@ -14,7 +14,7 @@
   <!-- v_4: the two fonts the glitter card is written in, fetched with the page (WOFF2 subsets, 100 KB together) -->
   <link rel="preload" href="assets/fonts/GreatVibes-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/CormorantGaramond-Italic-VF.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=49d8537b">
+  <link rel="stylesheet" href="css/style.css?v=1c64cff9">
 </head>
 <body>
   <main id="app">
@@ -175,9 +175,12 @@
       </div>
     </section>
 
-    <!-- ============ 4. the celebrations (timeline on ivory) ============ -->
-    <section id="schedule" class="sec ivory" aria-label="Schedule">
-      <div class="lace top"></div>
+    <!-- ============ 4. the celebrations: the evening before under the stars, the wedding day in the morning sun ============ -->
+    <!-- v_5.5 (user: "chnage the the celbiration page completely / it should have more vibe / take help from the agen"):
+         app.js builds the two days, each with an Agnes picture in a gold arch and its events on a gold thread, each in
+         a gold medallion holding its own Agnes watercolour (assets/img/cel, web/make_celebration_art.py); between the
+         days the sky turns from night to dawn and a sun rises -->
+    <section id="schedule" class="sec cel" aria-label="Schedule">
       <h2 class="title script reveal" data-k="schedule_title"></h2>
       <p class="sub reveal" data-k="schedule_sub"></p>
       <div id="days"></div>
@@ -266,6 +269,6 @@
   <!-- v_4: deferred: fetched alongside the page, run (in this order) once it is parsed -->
   <script src="js/details.js?v=b7fe7232" defer></script>
   <script src="js/music.js?v=778b2698" defer></script>
-  <script src="js/app.js?v=e66de8e4" defer></script>
+  <script src="js/app.js?v=31a3b135" defer></script>
 </body>
 </html>

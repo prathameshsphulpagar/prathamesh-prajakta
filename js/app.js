@@ -806,15 +806,33 @@
   })();
 
   // ------------------------------------------------------------------ schedule
-  $("#days").innerHTML = D.days.map((d) => `
-    <div class="day reveal">
-      <h3>${d.title}</h3><p>${d.label}</p>
-      <ul class="timeline">${d.events.map((e, i) => `
-        <li style="transition-delay:${0.25 + i * 0.35}s">
-          <div class="t"><b>${e.time}</b><small>${e.ampm}</small></div><div class="dot"></div>
-          <div class="e"><h4>${e.name}</h4><p>${e.note}</p></div>
-        </li>`).join("")}</ul>
-    </div>`).join("");
+  // v_5.5 (2026-12-24, user: "chnage the the celbiration page completely / it should have more vibe / take help from the
+  // agen / think how we can more make it beautiful"): the two days as night and morning. The evening before opens under
+  // the stars, an Agnes garden of fairy lights and lanterns in a gold arch with lights twinkling over it; the wedding day
+  // in the morning sun, an Agnes mandap with slow rays. Between them the sky turns from night to dawn and a sun rises.
+  // Each event hangs on a gold thread in a gold medallion with its own Agnes watercolour; the muhurta's medallion glows.
+  const CEL_ART = ["sakharpuda", "engagement", "sangeet", "haldi", "saptapadi", "wedding"];
+  const twinkles = Array.from({ length: 16 }, (_, i) => {
+    const r = (n) => { const x = Math.sin(i * 91.7 + n * 47.3) * 43758.5453; return x - Math.floor(x); };
+    return `<i class="cel-tw" style="left:${(4 + 92 * r(1)).toFixed(1)}%;top:${(6 + 70 * r(2)).toFixed(1)}%;animation-delay:${(-3 * r(3)).toFixed(2)}s;animation-duration:${(2.2 + 1.8 * r(4)).toFixed(2)}s"></i>`;
+  }).join("");
+  $("#days").innerHTML = D.days.map((d, k) => {
+    const night = k === 0;
+    return `
+    <article class="cel-day ${night ? "cel-night" : "cel-morning"}">
+      <div class="cel-hero reveal"><img src="assets/img/cel/${night ? "night" : "morning"}.webp" alt="" loading="lazy" decoding="async">${night ? twinkles : '<i class="cel-rays"></i>'}</div>
+      <h3 class="cel-title reveal">${d.title}</h3><p class="cel-date reveal">${d.label}</p>
+      <ol class="cel-events reveal">${d.events.map((e) => {
+        const art = CEL_ART.includes(e.name.toLowerCase()) ? e.name.toLowerCase() : "";
+        const muh = /muhurta/i.test(e.note || "");
+        return `
+        <li class="cel-ev reveal${muh ? " cel-muh" : ""}">
+          <span class="cel-medal">${art ? `<img src="assets/img/cel/${art}.webp" alt="" loading="lazy" decoding="async">` : ""}</span>
+          <div class="cel-card"><p class="cel-time"><b>${e.time}</b> ${e.ampm}</p><h4>${e.name}</h4><p class="cel-note">${e.note}</p></div>
+        </li>`;
+      }).join("")}</ol>
+    </article>`;
+  }).join('\n    <div class="cel-dawn reveal" aria-hidden="true"><i class="cel-sun"></i></div>');
 
   // ------------------------------------------------------------------ venue
   const V = D.venue;

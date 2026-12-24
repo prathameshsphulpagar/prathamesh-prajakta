@@ -405,27 +405,96 @@ a { color: inherit; }
 #calendar.near .tw-rangoli, #calendar.near .tw-hem, #calendar.near .tw-spark, #calendar.near .tw-shadow, #calendar.near .tw-petals i { will-change: transform, opacity; }
 #calendar.near .tw-beam { will-change: opacity; }
 
-/* ---------------------------------------------------------------- 4. timeline */
-#schedule { padding-top: calc(22px + clamp(40px, 6vh, 64px)); padding-top: calc(22px + clamp(40px, 6svh, 64px)); }   /* the lace + the rhythm */
-#schedule .sub { color: var(--ink); }
-.day { margin-top: 38px; }
-.day > h3 { text-align: center; font-family: var(--script); font-size: clamp(34px, 10vw, 40px); color: var(--brown); line-height: 1.1; }
-.day > p { text-align: center; font-weight: 600; font-size: 17px; letter-spacing: .04em; }
-.timeline { position: relative; list-style: none; margin: 20px 0 0; padding: 0; }
-.timeline::before { content: ""; position: absolute; left: 92px; top: 8px; bottom: 18px; width: 2px; background: var(--gold);
-  transform: scaleY(0); transform-origin: top; transition: transform 2.2s ease; }
-.day.in .timeline::before { transform: scaleY(1); }
-.timeline li { display: grid; grid-template-columns: 78px 28px 1fr; align-items: start; min-height: 76px;
-  opacity: 0; transform: translateY(14px); transition: opacity .8s, transform .8s; }
-.day.in .timeline li { opacity: 1; transform: none; }
-#days .day:last-child .timeline li:last-child { min-height: 0; }   /* v_4.2: no empty row before "Where" */
-.timeline .t { text-align: right; line-height: 1; padding-top: 6px; }
-.timeline .t b { display: block; font-size: 23px; font-weight: 600; color: #7a4a1e; white-space: nowrap; }
-.timeline .t small { font-size: 12px; letter-spacing: .25em; color: #9a7a4a; font-weight: 700; }
-.timeline .dot { width: 12px; height: 12px; margin: 11px 0 0 8px; border-radius: 50%; background: var(--gold);
-  box-shadow: 0 0 0 4px var(--ivory); position: relative; z-index: 1; }
-.timeline h4 { font-family: var(--script); font-size: clamp(30px, 9vw, 36px); color: var(--ruby); line-height: 1.1; }
-.timeline .e p { font-style: italic; font-size: 17px; margin-top: -2px; }
+/* ---------------------------------------------------------------- 4. the celebrations */
+/* v_5.5 (user: "chnage the the celbiration page completely / it should have more vibe / take help from the agen"): the
+   evening before under the stars, the wedding day in the morning sun. The section is night (stars over the wine of Save
+   the date); a dawn band and the morning day are full-width and opaque over it, down to the lace into Where */
+#schedule.cel { padding-bottom: 0; color: var(--soft);
+  background: linear-gradient(180deg, var(--wine) 0, #1c030a 220px, #130207 100%); }
+#schedule.cel::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .7;
+  background-image: radial-gradient(1.3px 1.3px at 11% 14%, #fff4dc 99%, transparent), radial-gradient(1px 1px at 37% 6%, #fff4dc 99%, transparent),
+    radial-gradient(1.5px 1.5px at 62% 21%, #ffe9b8 99%, transparent), radial-gradient(1px 1px at 84% 9%, #fff4dc 99%, transparent),
+    radial-gradient(1.2px 1.2px at 24% 41%, #ffe9b8 99%, transparent), radial-gradient(1px 1px at 71% 47%, #fff4dc 99%, transparent),
+    radial-gradient(1.4px 1.4px at 92% 63%, #fff4dc 99%, transparent), radial-gradient(1px 1px at 47% 72%, #ffe9b8 99%, transparent),
+    radial-gradient(1.2px 1.2px at 6% 83%, #fff4dc 99%, transparent), radial-gradient(1px 1px at 57% 93%, #fff4dc 99%, transparent);
+  background-size: 210px 250px; }
+#schedule .title { position: relative; color: var(--gold-l); text-shadow: 0 0 20px rgba(240, 198, 110, .3); }
+#schedule .sub { position: relative; color: var(--soft); }
+.cel-day { position: relative; }
+/* a day's picture in a gold arch window, as on the Where section */
+.cel-hero { position: relative; width: min(100%, 340px); height: calc(min(100vw - 44px, 340px) * .68); margin: 28px auto 0; overflow: hidden;
+  border: 2px solid var(--gold); border-radius: 50% 50% 14px 14px / 30% 30% 14px 14px;
+  box-shadow: 0 0 0 4px rgba(26, 2, 4, .85), 0 0 0 5px rgba(236, 212, 154, .55), 0 22px 40px -14px rgba(0, 0, 0, .75), 0 0 46px rgba(240, 198, 110, .16); }
+.cel-hero img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cel-hero::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(18, 1, 4, .55)); }
+/* fairy lights twinkling over the garden at night */
+.cel-tw { position: absolute; z-index: 1; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, #fffaf0, rgba(255, 214, 140, .8) 40%, transparent); animation: celTw 2.8s ease-in-out infinite; }
+@keyframes celTw { 0%, 100% { opacity: .15; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.25); } }
+/* slow rays of the morning sun over the mandap */
+.cel-rays { position: absolute; z-index: 1; left: 50%; top: -55%; width: 190%; height: 190%; margin-left: -95%; pointer-events: none; opacity: .5;
+  background: repeating-conic-gradient(from 160deg at 70% 0, transparent 0 7deg, rgba(255, 238, 196, .35) 9deg 12deg, transparent 14deg 22deg);
+  -webkit-mask-image: linear-gradient(rgba(0, 0, 0, .9), transparent 75%); mask-image: linear-gradient(rgba(0, 0, 0, .9), transparent 75%);
+  transform-origin: 70% 0; animation: celRays 14s ease-in-out infinite alternate; }
+@keyframes celRays { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+.cel-title { margin-top: 20px; text-align: center; font-family: var(--script); font-size: clamp(38px, 11vw, 46px); line-height: 1.1; }
+.cel-date { margin-top: 4px; text-align: center; font-size: 13px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; }
+.cel-night .cel-title { color: var(--gold-l); text-shadow: 0 0 18px rgba(240, 198, 110, .35); }
+.cel-night .cel-date { color: #f2d6b8; }
+/* the events on a gold thread, each in a medallion */
+.cel-events { position: relative; list-style: none; max-width: 360px; margin: 26px auto 0; padding: 0; }
+.cel-events.reveal { opacity: 1; transform: none; }
+.cel-events::before { content: ""; position: absolute; left: 37px; top: 30px; bottom: 30px; width: 2px; border-radius: 2px;
+  background: linear-gradient(var(--gold-l), var(--gold)); box-shadow: 0 0 8px rgba(240, 198, 110, .55);
+  transform: scaleY(0); transform-origin: top; transition: transform 2s ease; }
+.cel-events.in::before { transform: none; }
+.cel-ev { position: relative; display: grid; grid-template-columns: 76px 1fr; gap: 14px; align-items: center; margin-bottom: 18px; text-align: left; }
+.cel-ev:last-child { margin-bottom: 0; }
+.cel-ev.reveal { transform: translateX(-20px); transition: opacity .9s ease, transform .9s cubic-bezier(.2, .8, .3, 1); }
+.cel-ev.reveal.in { transform: none; }
+.cel-medal { position: relative; z-index: 1; width: 76px; height: 76px; border-radius: 50%; overflow: hidden;
+  background: radial-gradient(circle at 40% 32%, #fffaf0, #f3e4c8 72%);
+  box-shadow: 0 0 0 2px var(--gold), 0 0 0 5px #160208, 0 0 0 6px rgba(236, 212, 154, .75), 0 8px 18px rgba(0, 0, 0, .5); }
+.cel-medal img { position: absolute; left: 8%; top: 8%; width: 84%; height: 84%; object-fit: contain; }
+.cel-medal::after { content: ""; position: absolute; inset: 0; pointer-events: none; transform: translateX(-120%);
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 250, 230, .75) 50%, transparent 70%); }
+.cel-ev.in .cel-medal::after { animation: celSheen 1.6s ease .5s both; }       /* gold catching the light as it arrives */
+@keyframes celSheen { to { transform: translateX(120%); } }
+.cel-card { padding: 10px 14px 12px; border-radius: 14px; border: 1px solid rgba(240, 198, 110, .42);
+  background: linear-gradient(180deg, rgba(74, 8, 14, .62), rgba(28, 2, 5, .62)); box-shadow: inset 0 1px 0 rgba(255, 230, 170, .14); }
+.cel-time { font-size: 12px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); }
+.cel-time b { font-size: 17px; letter-spacing: .05em; }
+.cel-card h4 { font-family: var(--script); font-size: clamp(30px, 8.8vw, 36px); line-height: 1.08; color: var(--gold-l); }
+.cel-note { font-style: italic; font-size: 16px; line-height: 1.35; color: #f2d6b8; }
+/* between the days: night turns to dawn and the sun rises */
+.cel-dawn { position: relative; z-index: 1; height: 190px; margin: 40px -22px 0; overflow: hidden;
+  background: linear-gradient(180deg, transparent 0, #2a0812 20%, #6c2526 46%, #c4744b 68%, #eec089 86%, var(--ivory) 100%); }
+.cel-dawn.reveal { opacity: 1; transform: none; }
+.cel-sun { position: absolute; left: 50%; bottom: -70px; width: 230px; height: 230px; margin-left: -115px; border-radius: 50%;
+  background: radial-gradient(circle, #fff6d6 0 16%, rgba(255, 220, 150, .9) 27%, rgba(255, 186, 110, .38) 50%, transparent 70%);
+  transform: translateY(90px); opacity: .4; transition: transform 2.6s cubic-bezier(.2, .7, .2, 1), opacity 2.6s ease; }
+.cel-dawn.in .cel-sun { transform: none; opacity: 1; }
+/* the wedding day: morning, ivory and gold */
+.cel-morning { display: flow-root; z-index: 1; margin: 0 -22px; padding: 0 22px calc(22px + clamp(32px, 5vh, 56px)); color: var(--ink);   /* flow-root: the picture's margin stays inside (no night line above) */
+  background: radial-gradient(90% 40% at 50% 0, rgba(255, 228, 170, .55), transparent 70%), var(--ivory); }
+.cel-morning { padding-bottom: calc(22px + clamp(32px, 5svh, 56px)); }
+.cel-morning .cel-hero { margin-top: 6px; box-shadow: 0 0 0 4px var(--ivory), 0 0 0 5px rgba(201, 161, 90, .7), 0 20px 36px -16px rgba(90, 58, 34, .55); }
+.cel-morning .cel-hero::after { background: radial-gradient(120% 90% at 50% 40%, transparent 60%, rgba(90, 58, 34, .25)); }
+.cel-morning .cel-title { color: var(--ruby); }
+.cel-morning .cel-date { color: #8a6a3a; }
+.cel-morning .cel-events::before { box-shadow: none; }
+.cel-morning .cel-medal { box-shadow: 0 0 0 2px var(--gold), 0 0 0 5px var(--ivory), 0 0 0 6px rgba(201, 161, 90, .8), 0 8px 18px rgba(90, 58, 34, .3); }
+.cel-morning .cel-card { border-color: rgba(201, 161, 90, .55); background: linear-gradient(180deg, #fffbf3, #f6ead2);
+  box-shadow: 0 10px 22px -14px rgba(90, 58, 34, .45); }
+.cel-morning .cel-time { color: #9a6a2a; }
+.cel-morning .cel-card h4 { color: var(--ruby); }
+.cel-morning .cel-note { color: var(--ink); }
+/* the muhurta: a larger medallion with a slow glow */
+.cel-ev.cel-muh { grid-template-columns: 92px 1fr; margin-left: -8px; }
+.cel-muh .cel-medal { width: 92px; height: 92px; animation: celGlow 3.2s ease-in-out infinite; }
+@keyframes celGlow { 0%, 100% { box-shadow: 0 0 0 2px var(--gold), 0 0 0 5px var(--ivory), 0 0 0 6px rgba(201, 161, 90, .8), 0 0 14px 2px rgba(240, 190, 90, .35); }
+  50% { box-shadow: 0 0 0 2px var(--gold), 0 0 0 5px var(--ivory), 0 0 0 6px rgba(201, 161, 90, .8), 0 0 30px 8px rgba(240, 190, 90, .6); } }
 
 /* ---------------------------------------------------------------- 5. where */
 #venue { text-align: center; }
@@ -600,7 +669,8 @@ dialog .link { display: block; margin: 12px auto 0; color: var(--ink); }
 /* v_4: guests who ask for less motion get the still versions of the looping ornaments (last, to win over the rules above) */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .reveal, .timeline li { transition: none; }
+  .reveal, .cel-events::before, .cel-sun { transition: none; }
+  .cel-tw, .cel-rays, .cel-muh .cel-medal, .cel-ev.in .cel-medal::after { animation: none; }
   .scroll-hint.on i, .scroll-hint i::before, .g-swipe i, .env-heart, #venueArch, .sound.on.ask, .cd-flip.tick,
   .countdown.wed .cd-married, .countdown.wed .cd-title { animation: none; }
 }
