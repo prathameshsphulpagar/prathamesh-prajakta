@@ -471,6 +471,18 @@
   const backdropEl = $("#calBackdrop");
   const dancer = $(".tw-dancer", calEl), medal = $(".tw-body", calEl), plaque = $(".tw-plaque", calEl), backEl = $(".tw-back", calEl);
   const shadeEl = $(".tw-shade", calEl), rim = $(".tw-rim", calEl), glint = $(".tw-glint", calEl), beam = $(".tw-beam", calEl);
+  const slabEl = $(".tw-slab", calEl), gloss = $(".tw-gloss", calEl);
+  // v_5.2 (user: "it is not looking like mirror at all / gave some thickness to it / it should look like morror is
+  // rotating"): the medallion's depth, SLABS layers of its silhouette from the back of the frame to just behind its face,
+  // deepest first (painted first), lit like a rounded gold edge: dark at the back and front, bright in the middle
+  const SLABS = 10, slabs = [];
+  for (let i = 0; i < SLABS; i++) {
+    const e = document.createElement("i"), u = (i + 0.5) / SLABS, lit = Math.sin(Math.PI * u);
+    const mix = (c0, c1, t) => c0.map((v, k) => Math.round(v + (c1[k] - v) * t));
+    e.style.backgroundColor = `rgb(${mix([74, 48, 12], [240, 210, 140], lit * 0.9).join(",")})`;
+    slabEl.appendChild(e);
+    slabs.push(e);
+  }
   const rangoli = $(".tw-rangoli", calEl), spark = $(".tw-spark", calEl), hems = $$(".tw-hem", calEl), shadowEl = $(".tw-shadow", calEl);
   const petalsEl = $(".tw-petals", calEl);
   // the muhurta (the event the details call the auspicious muhurta: 11:30 on the wedding day), never countdown_to
@@ -593,15 +605,28 @@
     const ty = (6 * sink - 11 * rise + 5 * bow) * MW / 300, lean = -2.4 * dir * rise;
     put(dancer, "transform", Math.abs(ty) > 0.01 || Math.abs(lean) > 0.01 ? `translate3d(0,${ty.toFixed(2)}px,0) rotate(${lean.toFixed(2)}deg)` : "");
     const rest = Math.abs(th) < 0.01 && bow === 0;
-    const turnT = rest ? "" : CAL_3D ? `perspective(${PERSP.toFixed(0)}px) ${bow ? `rotateX(${(-8 * bow).toFixed(2)}deg) ` : ""}rotateY(${th.toFixed(2)}deg)`
-      : `scaleX(${Math.max(0.002, Math.cos(th * RAD)).toFixed(4)})`;
+    // the solid medallion turns about the middle of its thickness: the face shown sits half the thickness in front of the
+    // axis (eased in over the first 25 deg, so nothing jumps as a turn starts) and its depth layers behind it; the same
+    // holds for either face, so the edge stays put as the face changes edge-on
+    const TH = 0.08 * MW, s1 = Math.sin(th * RAD), c1 = Math.cos(th * RAD);
+    const zf = rest ? 0 : (TH / 2) * smooth(clamp01(Math.abs(th) / 25));
+    const at = (z) => CAL_3D ? `perspective(${PERSP.toFixed(0)}px) ${bow ? `rotateX(${(-8 * bow).toFixed(2)}deg) ` : ""}rotateY(${th.toFixed(2)}deg)` +
+      (Math.abs(z) > 0.005 ? ` translateZ(${z.toFixed(2)}px)` : "") : `translateX(${(z * s1).toFixed(2)}px) scaleX(${Math.max(0.002, c1).toFixed(4)})`;
+    const turnT = rest ? "" : at(zf);
     put(medal, "transform", turnT);
     put(shadeEl, "transform", turnT);
     put(shadeEl, "opacity", (0.5 * (1 - cs)).toFixed(3));   // darker as it turns from the light
-    // its gilt edge, seen as it passes side-on, and a glint on the crest
-    const rimO = active ? smooth(clamp01((sn - 0.82) / 0.16)) : 0;
+    const deep = !rest && Math.abs(s1) > 0.02;              // the depth shows only while it is turned
+    put(slabEl, "visibility", deep ? "visible" : "");
+    slabs.forEach((e, i) => put(e, "transform", deep ? at(zf - TH * (SLABS - i) / SLABS) : ""));
+    // light slides over the glass as it turns
+    put(gloss, "opacity", deep ? (0.75 * Math.pow(Math.abs(s1), 0.7)).toFixed(3) : "0");
+    put(gloss, "backgroundPosition", `${(50 - 45 * s1).toFixed(1)}% 0`);
+    // edge-on, where the depth layers are lines, the rim fills the gold side: a plane across the middle of the thickness
+    const rimO = active ? smooth(clamp01((sn - 0.975) / 0.022)) : 0;
     put(rim, "opacity", rimO.toFixed(3));
-    put(rim, "transform", rimO === 0 ? "" : CAL_3D ? `perspective(${PERSP.toFixed(0)}px) rotateY(${(dir * (a - 90)).toFixed(2)}deg)` : `scaleX(${Math.max(0.002, sn).toFixed(4)})`);
+    put(rim, "transform", rimO === 0 ? "" : CAL_3D ? `perspective(${PERSP.toFixed(0)}px) rotateY(${th.toFixed(2)}deg) translateZ(${(zf - TH / 2).toFixed(2)}px) rotateY(90deg)`
+      : `translateX(${((zf - TH / 2) * s1).toFixed(2)}px) scaleX(${Math.max(0.002, Math.abs(s1)).toFixed(4)})`);
     const g = active && a > 0 ? clamp01(1 - Math.abs(90 - (a % 180)) / 30) : 0;
     put(glint, "opacity", smooth(g).toFixed(3));
     put(glint, "transform", g > 0 ? `rotate(${(45 * g).toFixed(1)}deg) scale(${(0.5 + 0.7 * g).toFixed(3)})` : "");
@@ -663,7 +688,8 @@
   const calKick = () => { if (calNear && !calRaf) calRaf = requestAnimationFrame(calFrame); };
   // the medallion, the rangoli, the couple and the velvet load once the guest is about a screen away (not with the
   // opening), decoded before they show, so the first turn never waits on a picture
-  const ART = ["assets/img/cal/medallion.webp", "assets/img/cal/floor_mask.webp", "assets/img/cal/couple.webp", "assets/img/cal/petals.webp"];
+  const ART = ["assets/img/cal/medallion.webp", "assets/img/cal/medallion_solid.webp", "assets/img/cal/floor_mask.webp", "assets/img/cal/couple.webp",
+    "assets/img/cal/petals.webp"];
   let artAsked = false;
   const loadArt = () => {
     if (artAsked) return;

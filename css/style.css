@@ -342,8 +342,21 @@ a { color: inherit; }
   -webkit-mask-image: url("../assets/img/cal/medallion.webp"), radial-gradient(37.31% 35.66% at 49.94% 48.48%, #000 99%, transparent 100%);
   mask-image: url("../assets/img/cal/medallion.webp"), radial-gradient(37.31% 35.66% at 49.94% 48.48%, #000 99%, transparent 100%);
   -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
-.tw-rim { position: absolute; left: 50%; top: calc(var(--k) * 58); width: calc(var(--k) * 28); height: calc(var(--k) * 1002);
-  margin-left: calc(var(--k) * -14.5); border-radius: 50%; opacity: 0; background: linear-gradient(90deg, #6a4614, #f6dea0 40%, #c9a15a 62%, #5a3a10); }
+/* v_5.2 (user: "it is not looking like mirror at all / gave some thickness to it / it should look like morror is
+   rotating"): the medallion is a solid gilt object .08 mw thick. Behind its face, app.js stacks ten layers of its
+   silhouette (medallion_solid.webp) at depths through that thickness, each turned with the face, shaded like a rounded
+   gold edge: as it turns, the edge shows on the near side; edge-on, the rim below fills the gaps between the layers */
+.tw-slab { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
+.tw-slab i { position: absolute; inset: 0; transform-origin: 49.94% 48.44%; }
+#dates.art .tw-slab i { -webkit-mask: url("../assets/img/cal/medallion_solid.webp") 0 0 / 100% 100% no-repeat;
+  mask: url("../assets/img/cal/medallion_solid.webp") 0 0 / 100% 100% no-repeat; }
+.tw-rim { position: absolute; left: 50%; top: calc(var(--k) * 58); width: calc(var(--mw) * .08); height: calc(var(--k) * 1002);
+  margin-left: calc(var(--mw) * -.04); border-radius: 50%; opacity: 0;
+  background: linear-gradient(90deg, #5a3a10, #a87a34 18%, #f6dea0 45%, #dcb76f 60%, #8a6024 85%, #4a300c); }
+/* light sliding over the glass as it turns (painted with the plaque: only its opacity and position change) */
+.tw-gloss { position: absolute; inset: 0; pointer-events: none; opacity: 0; background-repeat: no-repeat; background-size: 260% 100%;
+  background-image: linear-gradient(104deg, transparent 36%, rgba(255, 250, 236, .5) 47%, rgba(255, 255, 255, .7) 50%,
+    rgba(255, 250, 236, .5) 53%, transparent 64%); }
 /* a glint on the lotus crest as the edge catches the light */
 .tw-glint { position: absolute; left: 50%; top: calc(var(--k) * 62); width: calc(var(--mw) * .13); height: calc(var(--mw) * .13);
   margin: calc(var(--mw) * -.065) 0 0 calc(var(--mw) * -.065); opacity: 0; pointer-events: none;
@@ -388,6 +401,7 @@ a { color: inherit; }
   background-size: 1200% 100%; background-repeat: no-repeat; }
 /* layers for what moves, only while the stretch is near (app.js .near) */
 #calendar.near .tw-dancer, #calendar.near .tw-body, #calendar.near .tw-shade, #calendar.near .tw-rim, #calendar.near .tw-glint,
+#calendar.near .tw-slab i,
 #calendar.near .tw-rangoli, #calendar.near .tw-hem, #calendar.near .tw-spark, #calendar.near .tw-shadow, #calendar.near .tw-petals i { will-change: transform, opacity; }
 #calendar.near .tw-beam { will-change: opacity; }
 
