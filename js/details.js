@@ -18,6 +18,7 @@ window.INVITE = {
  "save_title": "Save the date",
  "save_sub": "Turn the pages to our day",
  "save_line": "Wednesday, 10 February 2027",
+ "cal_hint": "Keep scrolling",
  "timezone": "Asia/Kolkata",
  "days": [
   {

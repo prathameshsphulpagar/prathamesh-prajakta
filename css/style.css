@@ -288,17 +288,24 @@ a { color: inherit; }
   mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
 #dates.art .cal-backdrop { background-image: url("../assets/img/cal/backdrop.webp"); }
 .cal-stage { position: relative; padding: 2vh 0; padding: 2svh 0; }
+/* v_6: "Keep scrolling" under the medallion, for guests who think the page is stuck while the months turn; app.js fades it
+   out as February turns to the front (24 px with its margin, counted in the fit of --mw below) */
+.cal-hint { position: relative; height: 18px; margin: 6px 0 0; font-size: 11.5px; line-height: 18px; font-weight: 600;
+  letter-spacing: .26em; text-transform: uppercase; color: var(--gold-l); text-shadow: 0 1px 8px rgba(26, 2, 4, .95); }
+.cal-hint i { display: inline-block; width: 7px; height: 7px; margin-left: 8px; border: solid currentColor; border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-3px) rotate(45deg); animation: calHint 1.6s ease-in-out infinite; }
+@keyframes calHint { 0%, 100% { transform: translateY(-4px) rotate(45deg); opacity: .5; } 50% { transform: translateY(0) rotate(45deg); opacity: 1; } }
 /* v_5 (2026-12-24, user: "chnage the calander shaped its too square ... match the vibe of western theme dance and all
    still have bit indian touch"): an oval gilt ballroom medallion twirling on the opening's gold ring stage under a
    follow-spot. --mw is the gilt oval's outer width; the Agnes medallion (medallion.webp, 784 x 1154 px) is drawn at --k
    CSS px per image px: its oval spans x 8..775, y 58..1060 (centre 391.5, 559), the crest's tip y 8, the lotus bud's
    y 1145, the opening x 103..679, y 152..966. The fit: app.js pins the stretch when the stage + 52 px is within 97 % of
    the screen; the stage is the title (1.1 x its size) + 4svh + 22 px + 1165 / 768 x mw (the subtitle went in v_5.1:
-   "remove the turn the pages to our date too"), so mw is that bound less 6 px of slack: 299 on the iPhone 16
-   (393 x 690), 300 on a computer, smaller on short screens; 226 at least (shorter screens scroll it unpinned).
-   No aspect-ratio, no overflow: hidden above the sticky */
-.tw { --mw: min(76vw, 300px, max(226px, calc((93vh - 80px - 1.1 * clamp(44px, 13.5vw, 54px)) * .6592)));
-  --mw: min(76vw, 300px, max(226px, calc((93svh - 80px - 1.1 * clamp(44px, 13.5vw, 54px)) * .6592)));
+   "remove the turn the pages to our date too") + 24 px for the "Keep scrolling" note (v_6), so mw is that bound less
+   6 px of slack: 299 on the iPhone 16 (393 x 690), 300 on a computer, smaller on short screens (230 on 375 x 548);
+   226 at least (shorter screens scroll it unpinned). No aspect-ratio, no overflow: hidden above the sticky */
+.tw { --mw: min(76vw, 300px, max(226px, calc((93vh - 104px - 1.1 * clamp(44px, 13.5vw, 54px)) * .6592)));
+  --mw: min(76vw, 300px, max(226px, calc((93svh - 104px - 1.1 * clamp(44px, 13.5vw, 54px)) * .6592)));
   --k: calc(var(--mw) / 768); --fs: calc(var(--mw) * .057);
   position: relative; width: calc(var(--k) * 784); height: calc(var(--k) * 1165); margin: 22px auto 0; }
 .tw.reveal { transform: none; transition: opacity .6s ease; }
@@ -440,12 +447,6 @@ a { color: inherit; }
 .cel-tw { position: absolute; z-index: 1; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; pointer-events: none;
   background: radial-gradient(closest-side, #fffaf0, rgba(255, 214, 140, .8) 40%, transparent); animation: celTw 2.8s ease-in-out infinite; }
 @keyframes celTw { 0%, 100% { opacity: .15; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.25); } }
-/* slow rays of the morning sun over the mandap */
-.cel-rays { position: absolute; z-index: 1; left: 50%; top: -55%; width: 190%; height: 190%; margin-left: -95%; pointer-events: none; opacity: .5;
-  background: repeating-conic-gradient(from 160deg at 70% 0, transparent 0 7deg, rgba(255, 238, 196, .35) 9deg 12deg, transparent 14deg 22deg);
-  -webkit-mask-image: linear-gradient(rgba(0, 0, 0, .9), transparent 75%); mask-image: linear-gradient(rgba(0, 0, 0, .9), transparent 75%);
-  transform-origin: 70% 0; animation: celRays 14s ease-in-out infinite alternate; }
-@keyframes celRays { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
 .cel-title { margin-top: 20px; text-align: center; font-family: var(--script); font-size: clamp(38px, 11vw, 46px); line-height: 1.1; }
 .cel-date { margin-top: 4px; text-align: center; font-size: 13px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; }
 .cel-night .cel-title { color: var(--gold-l); text-shadow: 0 0 18px rgba(240, 198, 110, .35); }
@@ -496,6 +497,9 @@ a { color: inherit; }
   background: radial-gradient(90% 40% at 50% 0, rgba(255, 228, 170, .55), transparent 70%), var(--ivory); }
 .cel-morning .cel-hero { margin-top: 6px; box-shadow: 0 0 0 4px var(--ivory), 0 0 0 5px rgba(201, 161, 90, .7), 0 20px 36px -16px rgba(90, 58, 34, .55); }
 .cel-morning .cel-hero::after { background: radial-gradient(120% 90% at 50% 40%, transparent 60%, rgba(90, 58, 34, .25)); }
+/* v_6: the Saptapadi film over its own first frame, shown once it plays (the two are the same picture) */
+.cel-hero .cel-film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .4s; }
+.cel-hero .cel-film.on { opacity: 1; }
 .cel-morning .cel-title { color: var(--ruby); }
 .cel-morning .cel-date { color: #8a6a3a; }
 .cel-morning .cel-events::before { box-shadow: none; }
@@ -685,7 +689,7 @@ dialog .link { display: block; margin: 12px auto 0; color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal, .cel-events::before, .cel-sun { transition: none; }
-  .cel-tw, .cel-rays, .cel-muh .cel-medal, .cel-ev.in .cel-medal::after { animation: none; }
+  .cel-tw, .cel-muh .cel-medal, .cel-ev.in .cel-medal::after { animation: none; }
   .scroll-hint.on i, .scroll-hint i::before, .g-swipe i, .env-heart, #venueArch, .sound.on.ask, .cd-flip.tick,
   .countdown.wed .cd-married, .countdown.wed .cd-title { animation: none; }
 }
