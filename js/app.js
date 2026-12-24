@@ -498,14 +498,20 @@
   calEl.setAttribute("aria-label", `${D.save_title}: ` + D.days.map((d) => `${d.label}, ${(d.cal_note || d.title).toLowerCase()}` +
     (muh && muh.day === d ? `, muhurta ${muh.e.time} ${muh.e.ampm}` : "")).join("; "));
   const circles = $$(".d.mark path", plaque), glows = $$(".d.mark .glow", plaque), noteEl = $(".tw-note", plaque);
-  // marigold petals and gold sparks: fixed lanes and rest places, so where each one is is a pure function of the scroll
+  // marigold petals and gold sparks: fixed lanes and rest places, so where each one is is a pure function of the scroll.
+  // v_5.1 (user: "the flowers are falling when date came to feb increase it bit more take help from agen"): 32 instead of
+  // 16, real petals cut from an Agnes flat lay (petals.webp: 12 cells, marigold orange, yellow, rose red), sizes varied
   const PET = [];
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < 32; i++) {
     const e = document.createElement("i");
-    e.className = i % 5 === 4 ? "g" : i % 3 === 1 ? "y" : "";
-    petalsEl.appendChild(e);
     const r = (n) => { const x = Math.sin(i * 12.9898 + n * 78.233) * 43758.5453; return x - Math.floor(x); };
-    PET.push({ e, a: Math.PI * (0.06 + 0.88 * ((i * 0.618) % 1)), rr: 0.5 + 0.45 * ((i * 0.37) % 1), lane: r(1), d: 0.62 * ((i * 0.381) % 1),
+    if (i % 6 === 5) e.className = "g";                   // a gold spark
+    else {
+      const px = Math.round(14 + 9 * r(7));
+      e.style.cssText = `width:${px}px;height:${px}px;margin:${-px / 2}px 0 0 ${-px / 2}px;background-position:${(Math.floor(r(8) * 12) * 100 / 11).toFixed(3)}% 0`;
+    }
+    petalsEl.appendChild(e);
+    PET.push({ e, a: Math.PI * (0.06 + 0.88 * ((i * 0.618) % 1)), rr: 0.45 + 0.5 * ((i * 0.37) % 1), lane: r(1), d: 0.66 * ((i * 0.381) % 1),
       sw: 5 + 7 * r(4), ph: 6.28 * r(5), rot: 200 + 300 * r(6) });
   }
   // "Turn the pages to our day". v_4.2 (2026-12-23, user: "Implement Apple-Style Scroll-Driven Calendar Animation ...
@@ -521,8 +527,11 @@
   const canPin = !reduced && !!window.CSS && CSS.supports("position", "sticky") && CSS.supports("overflow", "clip");
   // the 3D turn; ?calflat draws the same dance flat (scaleX), should a phone ever draw the 3D one wrong
   const CAL_3D = !/[?&]calflat\b/.test(location.search) && !!window.CSS && CSS.supports("transform", "perspective(10px) rotateY(10deg)");
-  const BARS = [[0.06, 0.36, 1], [0.42, 0.72, -1]];      // [start, end, direction]: a natural turn, then a reverse turn
-  const BOW = [0.72, 0.78], FIN = [0.78, 0.96];           // February's curtsy; the circles, the note, the petals
+  // v_5.1 (user: "the mirror rotation is happning so fast / make it in controlled way it should look plesent"): longer
+  // bars on a longer stretch (style.css 380svh), a gentle sine turn instead of the dancer's fast spotting, and the frame
+  // loop below never runs the whole stretch in under about 6 s
+  const BARS = [[0.05, 0.37, 1], [0.43, 0.75, -1]];      // [start, end, direction]: a natural turn, then a reverse turn
+  const BOW = [0.75, 0.80], FIN = [0.80, 0.97];           // February's curtsy; the circles, the note, the petals
   let pinned = false, stickyH = 0, K = 0.39, MW = 300, PERSP = 1200, FL = { rx: 1, ry: 1 };
   function calMeasure() {
     pinned = canPin && stageEl.offsetHeight + 52 <= document.documentElement.clientHeight * 0.97;   // + the Reply button
@@ -534,7 +543,7 @@
     FL = { rx: 0.59 * MW * 0.96, ry: 0.085 * MW * 0.96 };   // the ring of light, where the light runs round
     PET.forEach((q) => {
       q.ex = cx + Math.cos(q.a) * 0.59 * MW * 0.92 * q.rr; q.ey = cy + Math.sin(q.a) * 0.085 * MW * 0.92 * q.rr;   // on the floor, in front
-      q.x0 = cx + (Math.cos(q.a) < 0 ? -1 : 1) * (0.41 + 0.09 * q.lane) * calEl.offsetWidth;   // beside the plaque, over the gilt
+      q.x0 = cx + (Math.cos(q.a) < 0 ? -1 : 1) * (0.40 + 0.2 * q.lane) * calEl.offsetWidth;   // beside the plaque, over the gilt and the velvet
       q.y0 = -0.75 * MW; q.yb = 970 * K;                     // from above the screen; drifting in only below the plaque
     });
     calShown = -1;                                          // draw again with the new sizes
@@ -547,13 +556,13 @@
     const r = calEl.getBoundingClientRect(), vh = document.documentElement.clientHeight;
     return clamp01((vh * 0.8 - r.top) / (vh * 0.6));      // unpinned: from its top at 80 % of the screen to 20 %
   }
-  // one waltz bar (t 0..1): ek - sink and wind back 16 deg; don - a full turn, slow, fast through the back, slow (the
-  // dancer's spotting), rising; teen - overshoot 8 deg and settle
+  // one waltz bar (t 0..1): ek - sink and wind back 10 deg; don - a full turn that starts and ends softly (a sine ease,
+  // at most 1.6 x its average speed), rising; teen - overshoot 5 deg and settle
   function bar(t) {
-    const prep = clamp01(t / 0.2), turn = clamp01((t - 0.2) / 0.62), close = clamp01((t - 0.82) / 0.18);
-    const spot = turn < 0.5 ? 0.5 * Math.pow(2 * turn, 2.4) : 1 - 0.5 * Math.pow(2 * (1 - turn), 2.4);
-    const wind = -16 * smooth(prep) * (1 - smooth(clamp01(turn * 2.5)));
-    return { a: 360 * spot + wind + 8 * Math.sin(Math.PI * close), rise: Math.sin(Math.PI * turn), sink: Math.sin(Math.PI * prep) * (1 - turn), turn };
+    const prep = clamp01(t / 0.15), turn = clamp01((t - 0.15) / 0.7), close = clamp01((t - 0.85) / 0.15);
+    const ease = (1 - Math.cos(Math.PI * turn)) / 2;
+    const wind = -10 * smooth(prep) * (1 - smooth(clamp01(turn * 2.5)));
+    return { a: 360 * ease + wind + 5 * Math.sin(Math.PI * close), rise: Math.sin(Math.PI * turn), sink: Math.sin(Math.PI * prep) * (1 - turn), turn };
   }
   const put = (el, prop, v) => {                          // write a style only when it changes
     const c = el._tw || (el._tw = {});
@@ -617,9 +626,9 @@
       put(c, "visibility", t > 0 ? "visible" : "");          // an undrawn round-capped line still shows a dot
       if (glows[k]) put(glows[k], "opacity", t.toFixed(3));
     });
-    if (noteEl) put(noteEl, "opacity", smooth(clamp01((p - 0.88) / 0.08)).toFixed(3));
-    put(beam, "opacity", (0.62 + 0.15 * rise + 0.23 * smooth(clamp01((p - 0.84) / 0.12))).toFixed(3));
-    const pd = clamp01((p - 0.8) / 0.16);
+    if (noteEl) put(noteEl, "opacity", smooth(clamp01((p - 0.89) / 0.07)).toFixed(3));
+    put(beam, "opacity", (0.62 + 0.15 * rise + 0.23 * smooth(clamp01((p - 0.85) / 0.12))).toFixed(3));
+    const pd = clamp01((p - 0.76) / 0.21);                 // from February's arrival
     PET.forEach((q) => {
       const t = clamp01((pd - q.d) / 0.38);
       put(q.e, "opacity", t > 0 ? Math.min(1, t * 8).toFixed(3) : "0");
@@ -632,14 +641,21 @@
     put(backdropEl, "transform", "translate3d(0," + (-28 * p).toFixed(1) + "px,0) scale(1.08)");
   }
   // one frame loop, only while scrolling near the calendar: it eases toward the scroll position (a time constant of
-  // 90 ms smooths a mouse wheel's steps without lagging a finger) and stops once it has arrived
+  // 200 ms) at no more than MAXRATE of the stretch per second, so a quick swipe still shows an unhurried twirl (about
+  // 1.7 s a turn); only when the guest is more than a quarter of the stretch ahead does it speed up, so a fast scroller
+  // still reaches February; it stops once it has arrived
+  const MAXRATE = 0.12;
   let calCur = -1, calRaf = 0, calT = 0, calNear = false;
   function calFrame(now) {
     const goal = calProgress();
     const dt = calT ? Math.min(64, now - calT) : 16;
     calT = now;
-    calCur = calCur < 0 ? goal : calCur + (goal - calCur) * (1 - Math.exp(-dt / 90));
-    if (Math.abs(goal - calCur) < 0.0008) calCur = goal;
+    if (calCur < 0) calCur = goal;
+    else {
+      const cap = MAXRATE * (1 + 3 * Math.max(0, Math.abs(goal - calCur) - 0.25)) * dt / 1000;
+      calCur += Math.max(-cap, Math.min(cap, (goal - calCur) * (1 - Math.exp(-dt / 200))));
+    }
+    if (Math.abs(goal - calCur) < 0.0008) { calCur = goal; calShown = -1; }   // arrived: draw exactly this point (same picture both ways)
     calRender(calCur);
     calRaf = calCur !== goal ? requestAnimationFrame(calFrame) : 0;
     if (!calRaf) calT = 0;
@@ -647,7 +663,7 @@
   const calKick = () => { if (calNear && !calRaf) calRaf = requestAnimationFrame(calFrame); };
   // the medallion, the rangoli, the couple and the velvet load once the guest is about a screen away (not with the
   // opening), decoded before they show, so the first turn never waits on a picture
-  const ART = ["assets/img/cal/medallion.webp", "assets/img/cal/floor_mask.webp", "assets/img/cal/couple.webp"];
+  const ART = ["assets/img/cal/medallion.webp", "assets/img/cal/floor_mask.webp", "assets/img/cal/couple.webp", "assets/img/cal/petals.webp"];
   let artAsked = false;
   const loadArt = () => {
     if (artAsked) return;

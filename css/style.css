@@ -266,11 +266,11 @@ a { color: inherit; }
 
 /* ---------------------------------------------------------------- 3. save the date */
 #dates { text-align: center; }
-/* v_4.2 (Apple-style, scroll-scrubbed): #calTrack is the calendar's stretch of the page, a screen plus 170 % of one;
+/* v_4.2 (Apple-style, scroll-scrubbed): #calTrack is the calendar's stretch of the page, a screen plus 280 % of one (v_5.1; 170 % before);
    #calSticky (wine velvet, the title and the calendar) fills the screen and stays pinned while the guest scrolls
    through it, and app.js turns the pages from the scroll position. Only where app.js finds sticky and overflow: clip
    and the calendar fits the screen (.scrub) */
-#dates.scrub .cal-track { height: 270vh; height: 270svh; }
+#dates.scrub .cal-track { height: 380vh; height: 380svh; }   /* v_5.1: a longer stretch, a slower dance */
 #dates.scrub .cal-sticky { position: -webkit-sticky; position: sticky; top: 0; min-height: 100vh; min-height: 100svh;
   display: flex; flex-direction: column; justify-content: center; padding-bottom: 52px; }   /* clear of the Reply button */
 .cal-sticky { position: relative; margin: 0 -22px; padding: 0 22px; }
@@ -383,6 +383,9 @@ a { color: inherit; }
   border-radius: 60% 40% 60% 40% / 70% 50% 50% 30%; background: radial-gradient(70% 90% at 30% 40%, #ffb347, #f0780f 60%, #c2410c); }
 .tw-petals i.y { background: radial-gradient(70% 90% at 30% 40%, #ffe066, #f4b400 60%, #c98a00); }
 .tw-petals i.g { width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: #fff3c4; box-shadow: 0 0 6px #f6d28c; }
+/* v_5.1: real petals (Agnes, petals.webp: 12 cells); app.js gives each its size and cell */
+#dates.art .tw-petals i:not(.g) { border-radius: 0; background-color: transparent; background-image: url("../assets/img/cal/petals.webp");
+  background-size: 1200% 100%; background-repeat: no-repeat; }
 /* layers for what moves, only while the stretch is near (app.js .near) */
 #calendar.near .tw-dancer, #calendar.near .tw-body, #calendar.near .tw-shade, #calendar.near .tw-rim, #calendar.near .tw-glint,
 #calendar.near .tw-rangoli, #calendar.near .tw-hem, #calendar.near .tw-spark, #calendar.near .tw-shadow, #calendar.near .tw-petals i { will-change: transform, opacity; }
