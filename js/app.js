@@ -453,22 +453,29 @@
   $("#scrollHint").addEventListener("click", () => $("#letter").scrollIntoView({ behavior: "smooth" }));
   $("#replay").addEventListener("click", () => { scrollTo(0, 0); location.reload(); });
 
-  // ------------------------------------------------------------------ calendar card (flip to the wedding month)
-  // A ring-bound wall calendar (2026-12-23 look, user: "improve this page graphics take the help from agnes", "remove
-  // the p&p", "make sure it matches the vibe"): each month carries a painting made with Agnes AI (the promise, the
-  // preparations, the wedding; web/make_calendar_art.py), Sundays in red. A page that turns is two segments, bending at
-  // SPLIT, each with its share of the page in front and paper behind; the wedding month is one plain sheet.
+  // ------------------------------------------------------------------ calendar (v_5: a medallion that twirls to our day)
+  // v_5 (2026-12-24, user: "chnage the calander shaped its too square i dont like this / make new calander that should
+  // match the vibe of western theme dance and all still have bit indian touch / take help from agnes to render"): the
+  // months sit in an oval gilt ballroom medallion (Agnes: rococo scrolls, a lotus crest, a lotus-bud foot, rubies) that
+  // stands on the opening's gold ring stage, an Agnes rangoli inlaid in its floor, under a follow-spot. Each change of
+  // month is one waltz bar, counted ek - don - teen: it sinks and winds back, spins a full turn (the couple in gold on its
+  // back flashes past), overshoots and settles; a natural turn into January, a reverse turn into February. February
+  // curtsies, red ink circles the 9th and the 10th, and marigold petals fall at its feet.
+  // One flat element turns, with perspective() in its own transform: no preserve-3d and no backface-visibility (Safari's
+  // engine, WebKit, showed the backs of nested 3D pages over their fronts, 3.33). The face drawn is chosen from the
+  // angle and changes only edge-on, where the medallion is a line; at rest every transform is cleared (crisp text).
   const evDates = D.days.map((d) => new Date(d.date + "T00:00:00"));
   const target = evDates[0];
-  const pagesEl = document.createElement("div");
-  pagesEl.className = "cal-pages";
-  $("#calendar").appendChild(pagesEl);
-  const RINGS = 9, SPLIT = 0.46, ART = ["dec", "jan", "feb"];
-  const ringsEl = $("#calRings");
-  ringsEl.className = "cal-rings";
-  ringsEl.innerHTML = "<i></i>".repeat(RINGS);
-  const months = [-2, -1, 0].map((k) => new Date(target.getFullYear(), target.getMonth() + k, 1));
-  const built = months.map((m, i) => {                     // December, January, February
+  const months = [-2, -1, 0].map((k) => new Date(target.getFullYear(), target.getMonth() + k, 1));   // December, January, February
+  const calEl = $("#calendar"), track = $("#calTrack"), stickyEl = $("#calSticky"), stageEl = $("#calStage"), datesEl = $("#dates");
+  const backdropEl = $("#calBackdrop");
+  const dancer = $(".tw-dancer", calEl), medal = $(".tw-body", calEl), plaque = $(".tw-plaque", calEl), backEl = $(".tw-back", calEl);
+  const shadeEl = $(".tw-shade", calEl), rim = $(".tw-rim", calEl), glint = $(".tw-glint", calEl), beam = $(".tw-beam", calEl);
+  const rangoli = $(".tw-rangoli", calEl), spark = $(".tw-spark", calEl), hems = $$(".tw-hem", calEl), shadowEl = $(".tw-shadow", calEl);
+  const petalsEl = $(".tw-petals", calEl);
+  // the muhurta (the event the details call the auspicious muhurta: 11:30 on the wedding day), never countdown_to
+  const muh = (() => { for (const d of D.days) for (const e of d.events || []) if (/muhurta/i.test(e.note || "")) return { day: d, e }; return null; })();
+  const faces = months.map((m, i) => {
     const first = (m.getDay() + 6) % 7;                    // Monday first
     const nd = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
     let cells = "MTWTFSS".split("").map((c, k) => `<span class="wd${k === 6 ? " su" : ""}">${c}</span>`).join("");
@@ -478,48 +485,61 @@
       const su = (first + d - 1) % 7 === 6 ? " su" : "";
       cells += `<span class="d${su}${mark ? " mark" : ""}">${mark ? '<i class="glow"></i>' : ""}${d}${mark ? '<svg viewBox="0 0 46 38"><path pathLength="140" d="M30 5C18 1 4 7 4 19s12 16 22 15 17-7 16-16S33 3 22 4"/></svg>' : ""}</span>`;
     }
-    const pc = `<div class="pc"><div class="holes">${"<i></i>".repeat(RINGS)}</div><div class="month-art" data-art="${ART[i]}"></div>` +
-      `<h3>${m.toLocaleString("en-GB", { month: "long" })}</h3><p class="yr">${m.getFullYear()}</p><div class="grid">${cells}</div></div>`;
-    const pg = document.createElement("div");
-    const last = i === months.length - 1;
-    pg.className = "page" + (last ? " last" : "");
-    pg.style.zIndex = 10 * (months.length - i);            // December on top
-    pg.innerHTML = last ? `<div class="face front">${pc.replace('<div class="pc">', '<div class="pc"><i class="sweep"></i>')}</div>`
-      : `<div class="seg s1"><div class="face front">${pc}<i class="shade"></i></div><div class="face back"></div></div>` +
-        `<div class="seg s2" aria-hidden="true"><div class="face front">${pc}<i class="shade"></i><i class="sheen"></i></div><div class="face back"></div></div>`;
-    pagesEl.appendChild(pg);
-    if (last) return { el: pg };
-    const cast = document.createElement("i");               // its shadow on the page under it
-    cast.className = "cast";
-    cast.style.zIndex = 10 * (months.length - i) - 5;
-    pagesEl.appendChild(cast);
-    return { el: pg, s2: $(".s2", pg), sh1: $(".s1 .shade", pg), sh2: $(".s2 .shade", pg), sheen: $(".sheen", pg), cast,
-      faces: [[$(".s1 > .front", pg), $(".s1 > .back", pg)], [$(".s2 > .front", pg), $(".s2 > .back", pg)]] };
+    const mr = (D.months_mr || [])[m.getMonth()];         // the month's Marathi name, as on the calendars at home
+    const note = i === months.length - 1 ? `<p class="tw-note">${D.days.map((d) => `<b>${+d.date.slice(8)}</b> · ${d.title}` +
+      (muh && muh.day === d ? `, ${muh.e.time}` : "")).join("<br>")}</p>` : "";
+    const el = document.createElement("div");
+    el.className = "tw-month" + (i ? "" : " on");
+    el.innerHTML = `<svg class="tw-lotus" aria-hidden="true"><use href="#invLotus"/></svg><h3>${m.toLocaleString("en-GB", { month: "long" })}</h3>` +
+      `<p class="yr"><b>${m.getFullYear()}</b>${mr ? `<i></i><span lang="mr">${mr}</span>` : ""}</p><i class="tw-rule"></i>` +
+      `<div class="tw-grid">${cells}</div>${note}`;
+    plaque.insertBefore(el, backEl);
+    return el;
   });
-  pagesEl.appendChild(ringsEl);
+  // role="img": what a screen reader says instead of three grids
+  calEl.setAttribute("aria-label", `${D.save_title}: ` + D.days.map((d) => `${d.label}, ${d.title.toLowerCase()}` +
+    (muh && muh.day === d ? `, muhurta ${muh.e.time} ${muh.e.ampm}` : "")).join("; "));
+  const circles = $$(".d.mark path", plaque), glows = $$(".d.mark .glow", plaque), noteEl = $(".tw-note", plaque);
+  // marigold petals and gold sparks: fixed lanes and rest places, so where each one is is a pure function of the scroll
+  const PET = [];
+  for (let i = 0; i < 16; i++) {
+    const e = document.createElement("i");
+    e.className = i % 5 === 4 ? "g" : i % 3 === 1 ? "y" : "";
+    petalsEl.appendChild(e);
+    const r = (n) => { const x = Math.sin(i * 12.9898 + n * 78.233) * 43758.5453; return x - Math.floor(x); };
+    PET.push({ e, a: Math.PI * (0.06 + 0.88 * ((i * 0.618) % 1)), rr: 0.5 + 0.45 * ((i * 0.37) % 1), lane: r(1), d: 0.62 * ((i * 0.381) % 1),
+      sw: 5 + 7 * r(4), ph: 6.28 * r(5), rot: 200 + 300 * r(6) });
+  }
   // "Turn the pages to our day". v_4.2 (2026-12-23, user: "Implement Apple-Style Scroll-Driven Calendar Animation ...
   // it should feel like I am controlling a video using the scroll wheel"): the calendar has its own stretch of the page
   // (#calTrack). While the guest scrolls through it, the velvet, the title and the calendar stay pinned on screen
-  // (position: sticky, style.css) and the scroll position itself turns the pages: December lifts away, curling, then
-  // January, then the wedding dates are circled in red and glow gold; scrolling up plays it backwards. Each frame reads
-  // the scroll progress once and eases toward it (no CSS transitions, no timers, nothing to tap). Without sticky and
-  // overflow: clip (old browsers), or when the calendar would not fit the screen, the same progress follows the
-  // calendar across the screen; with reduced motion it simply shows the wedding month, dates circled.
-  const calEl = $("#calendar"), track = $("#calTrack"), stickyEl = $("#calSticky"), stageEl = $("#calStage"), datesEl = $("#dates");
-  const backdropEl = $("#calBackdrop");
-  const turning = built.slice(0, -1);                     // the wedding month never turns away
-  const sweep = $(".page.last .sweep", pagesEl);
-  const circles = $$(".d.mark path", pagesEl), glows = $$(".d.mark .glow", pagesEl);
-  const TURN_END = 0.78;                                  // the pages turn over 78 % of the stretch, then the circles
+  // (position: sticky, style.css) and the scroll position itself drives the dance; scrolling up plays it backwards. Each
+  // frame reads the scroll progress once and eases toward it (no CSS transitions, no timers, nothing to tap). Without
+  // sticky and overflow: clip (old browsers), or when the calendar would not fit the screen, the same progress follows the
+  // calendar across the screen; with reduced motion it simply shows the wedding month, dates circled, petals at its feet.
   const RAD = Math.PI / 180;
   const clamp01 = (x) => Math.min(1, Math.max(0, x));
   const smooth = (t) => t * t * (3 - 2 * t);
   const canPin = !reduced && !!window.CSS && CSS.supports("position", "sticky") && CSS.supports("overflow", "clip");
-  let pinned = false, stickyH = 0;
+  // the 3D turn; ?calflat draws the same dance flat (scaleX), should a phone ever draw the 3D one wrong
+  const CAL_3D = !/[?&]calflat\b/.test(location.search) && !!window.CSS && CSS.supports("transform", "perspective(10px) rotateY(10deg)");
+  const BARS = [[0.06, 0.36, 1], [0.42, 0.72, -1]];      // [start, end, direction]: a natural turn, then a reverse turn
+  const BOW = [0.72, 0.78], FIN = [0.78, 0.96];           // February's curtsy; the circles, the note, the petals
+  let pinned = false, stickyH = 0, K = 0.39, MW = 300, PERSP = 1200, FL = { rx: 1, ry: 1 };
   function calMeasure() {
     pinned = canPin && stageEl.offsetHeight + 52 <= document.documentElement.clientHeight * 0.97;   // + the Reply button
     datesEl.classList.toggle("scrub", pinned);
     stickyH = stickyEl.offsetHeight;
+    // the medallion's scale (CSS px per px of medallion.webp) and everything the frames need, so they read no layout
+    K = calEl.offsetWidth / 784; MW = 768 * K; PERSP = 4 * MW;
+    const cx = calEl.offsetWidth / 2, cy = 1094 * K;
+    FL = { rx: 0.59 * MW * 0.96, ry: 0.085 * MW * 0.96 };   // the ring of light, where the light runs round
+    PET.forEach((q) => {
+      q.ex = cx + Math.cos(q.a) * 0.59 * MW * 0.92 * q.rr; q.ey = cy + Math.sin(q.a) * 0.085 * MW * 0.92 * q.rr;   // on the floor, in front
+      q.x0 = cx + (Math.cos(q.a) < 0 ? -1 : 1) * (0.41 + 0.09 * q.lane) * calEl.offsetWidth;   // beside the plaque, over the gilt
+      q.y0 = -0.75 * MW; q.yb = 970 * K;                     // from above the screen; drifting in only below the plaque
+    });
+    calShown = -1;                                          // draw again with the new sizes
   }
   function calProgress() {
     if (pinned) {
@@ -529,40 +549,89 @@
     const r = calEl.getBoundingClientRect(), vh = document.documentElement.clientHeight;
     return clamp01((vh * 0.8 - r.top) / (vh * 0.6));      // unpinned: from its top at 80 % of the screen to 20 %
   }
-  let calShown = -1;
+  // one waltz bar (t 0..1): ek - sink and wind back 16 deg; don - a full turn, slow, fast through the back, slow (the
+  // dancer's spotting), rising; teen - overshoot 8 deg and settle
+  function bar(t) {
+    const prep = clamp01(t / 0.2), turn = clamp01((t - 0.2) / 0.62), close = clamp01((t - 0.82) / 0.18);
+    const spot = turn < 0.5 ? 0.5 * Math.pow(2 * turn, 2.4) : 1 - 0.5 * Math.pow(2 * (1 - turn), 2.4);
+    const wind = -16 * smooth(prep) * (1 - smooth(clamp01(turn * 2.5)));
+    return { a: 360 * spot + wind + 8 * Math.sin(Math.PI * close), rise: Math.sin(Math.PI * turn), sink: Math.sin(Math.PI * prep) * (1 - turn), turn };
+  }
+  const put = (el, prop, v) => {                          // write a style only when it changes
+    const c = el._tw || (el._tw = {});
+    if (c[prop] !== v) { c[prop] = v; el.style[prop] = v; }
+  };
+  let calShown = -1, faceOn = 0;
   function calRender(p) {
     if (Math.abs(p - calShown) < 0.0002) return;
     calShown = p;
-    const n = turning.length, m = circles.length;
-    turning.forEach((pg, i) => {                          // page i turns over its own share of the stretch
-      const t = smooth(clamp01((p / TURN_END) * n - i));
-      const a1 = -104 * t, a2 = -44 * Math.sin(Math.PI * t);   // the lower part leads, so the page curls
-      pg.el.style.transform = t > 0 ? "rotateX(" + a1.toFixed(2) + "deg)" : "";
-      pg.s2.style.transform = t > 0 ? "rotateX(" + a2.toFixed(2) + "deg)" : "";
-      pg.el.style.setProperty("--o", t > 0.74 ? ((1 - t) / 0.26).toFixed(3) : "1");   // gone before its back rises over the rings
-      pg.el.style.visibility = t >= 1 ? "hidden" : "";
-      // front or back by the angle itself, not by backface-visibility: Safari's engine (WebKit) showed the paper backs
-      // over the fronts of these nested 3D pages
-      [a1, a1 + a2].forEach((a, k) => {
-        const front = a > -90;
-        pg.faces[k][0].style.visibility = front ? "inherit" : "hidden";
-        pg.faces[k][1].style.visibility = front ? "hidden" : "inherit";
-      });
-      pg.sh1.style.opacity = (0.5 * (1 - Math.cos(a1 * RAD))).toFixed(3);          // darker as it tilts from the light
-      pg.sh2.style.opacity = (0.6 * (1 - Math.cos((a1 + a2) * RAD))).toFixed(3);
-      pg.sheen.style.opacity = (0.9 * Math.sin(Math.PI * t)).toFixed(3);           // light along the bend
-      pg.cast.style.opacity = (0.6 * Math.sin(Math.PI * Math.min(1, t * 1.25))).toFixed(3);
-      pg.cast.style.transform = "scaleY(" + (1 - 0.8 * t).toFixed(3) + ")";
+    let a = 0, dir = 1, from = 0, rise = 0, sink = 0, turn = 0, active = false, cum = 0;
+    BARS.forEach(([s, e, dr], i) => {
+      const t = clamp01((p - s) / (e - s));
+      if (t >= 1) { from = i + 1; cum += dr * 360; }
+      else if (t > 0) { const b = bar(t); a = b.a; dir = dr; from = i; rise = b.rise; sink = b.sink; turn = b.turn; active = true; cum += dr * b.a; }
     });
-    const d = clamp01((p - TURN_END) / (1 - TURN_END));
+    const bw = clamp01((p - BOW[0]) / (BOW[1] - BOW[0])), bow = bw > 0 && bw < 1 ? Math.sin(Math.PI * bw) : 0;
+    // the face toward the guest: the month it turns from until edge-on (90 deg), the back (the couple) until 270, then
+    // the month it turns to; the angle drawn is folded into -90..90, so nothing is ever seen from behind
+    const face = a < 90 ? from : a < 270 ? 3 : from + 1;
+    const th = dir * (a < 90 ? a : a < 270 ? a - 180 : a - 360);
+    if (face !== faceOn) {
+      faces.forEach((f, i) => f.classList.toggle("on", i === face));
+      backEl.classList.toggle("on", face === 3);
+      faceOn = face;
+    }
+    const sn = Math.abs(Math.sin(a * RAD)), cs = Math.abs(Math.cos(a * RAD));
+    // the dancer: down on ek, up through don, lower on teen, leaning into the turn; February's curtsy dips it (2D only)
+    const ty = (6 * sink - 11 * rise + 5 * bow) * MW / 300, lean = -2.4 * dir * rise;
+    put(dancer, "transform", Math.abs(ty) > 0.01 || Math.abs(lean) > 0.01 ? `translate3d(0,${ty.toFixed(2)}px,0) rotate(${lean.toFixed(2)}deg)` : "");
+    const rest = Math.abs(th) < 0.01 && bow === 0;
+    const turnT = rest ? "" : CAL_3D ? `perspective(${PERSP.toFixed(0)}px) ${bow ? `rotateX(${(-8 * bow).toFixed(2)}deg) ` : ""}rotateY(${th.toFixed(2)}deg)`
+      : `scaleX(${Math.max(0.002, Math.cos(th * RAD)).toFixed(4)})`;
+    put(medal, "transform", turnT);
+    put(shadeEl, "transform", turnT);
+    put(shadeEl, "opacity", (0.5 * (1 - cs)).toFixed(3));   // darker as it turns from the light
+    // its gilt edge, seen as it passes side-on, and a glint on the crest
+    const rimO = active ? smooth(clamp01((sn - 0.82) / 0.16)) : 0;
+    put(rim, "opacity", rimO.toFixed(3));
+    put(rim, "transform", rimO === 0 ? "" : CAL_3D ? `perspective(${PERSP.toFixed(0)}px) rotateY(${(dir * (a - 90)).toFixed(2)}deg)` : `scaleX(${Math.max(0.002, sn).toFixed(4)})`);
+    const g = active && a > 0 ? clamp01(1 - Math.abs(90 - (a % 180)) / 30) : 0;
+    put(glint, "opacity", smooth(g).toFixed(3));
+    put(glint, "transform", g > 0 ? `rotate(${(45 * g).toFixed(1)}deg) scale(${(0.5 + 0.7 * g).toFixed(3)})` : "");
+    // the stage: the light runs round the ring with the turn, a hem of light flares out, the rangoli turns, the shadow
+    // narrows with the medallion
+    const phi = (dir * a + 90) * RAD;
+    put(spark, "opacity", (rise * (0.5 + 0.5 * Math.sin(phi))).toFixed(3));
+    put(spark, "transform", rise > 0 ? `translate3d(${(FL.rx * Math.cos(phi)).toFixed(1)}px,${(FL.ry * Math.sin(phi)).toFixed(1)}px,0)` : "");
+    hems.forEach((h, i) => {
+      const u = active ? clamp01(turn * 1.25 - i * 0.25) : 0;
+      put(h, "opacity", (0.8 * Math.sin(Math.PI * u)).toFixed(3));
+      put(h, "transform", u > 0 && u < 1 ? `scale(${(1 + 0.22 * u).toFixed(3)})` : "");
+    });
+    put(rangoli, "transform", `scaleY(.1545) rotate(${(-0.5 * cum).toFixed(2)}deg)`);
+    put(shadowEl, "transform", active ? `scale(${(Math.max(0.2, cs) * (1 - 0.25 * rise)).toFixed(3)},${(1 - 0.25 * rise).toFixed(3)})` : "");
+    put(shadowEl, "opacity", (1 - 0.4 * rise).toFixed(3));
+    // the finale: red ink round the 9th, then the 10th, each with its gold glow; the note; the spotlight opens; petals
+    const d = clamp01((p - FIN[0]) / (FIN[1] - FIN[0])), m = circles.length;
     circles.forEach((c, k) => {                           // the circles overlap a little, one after the other
       const t = smooth(clamp01((d - k / (m + 1)) / (2 / (m + 1))));
-      c.style.strokeDashoffset = (140 * (1 - t)).toFixed(1);
-      c.style.visibility = t > 0 ? "visible" : "";            // an undrawn round-capped line still shows a dot
-      if (glows[k]) glows[k].style.opacity = t.toFixed(3);
+      put(c, "strokeDashoffset", (140 * (1 - t)).toFixed(1));
+      put(c, "visibility", t > 0 ? "visible" : "");          // an undrawn round-capped line still shows a dot
+      if (glows[k]) put(glows[k], "opacity", t.toFixed(3));
     });
-    if (sweep) sweep.style.transform = "translateX(" + (-120 + 240 * smooth(clamp01((d - 0.35) / 0.65))).toFixed(1) + "%)";
-    backdropEl.style.transform = "translate3d(0," + (-28 * p).toFixed(1) + "px,0) scale(1.08)";
+    if (noteEl) put(noteEl, "opacity", smooth(clamp01((p - 0.88) / 0.08)).toFixed(3));
+    put(beam, "opacity", (0.62 + 0.15 * rise + 0.23 * smooth(clamp01((p - 0.84) / 0.12))).toFixed(3));
+    const pd = clamp01((p - 0.8) / 0.16);
+    PET.forEach((q) => {
+      const t = clamp01((pd - q.d) / 0.38);
+      put(q.e, "opacity", t > 0 ? Math.min(1, t * 8).toFixed(3) : "0");
+      if (t <= 0) { put(q.e, "transform", ""); return; }
+      const y = q.y0 + (q.ey - q.y0) * Math.pow(t, 1.15);
+      const k = smooth(clamp01((y - q.yb) / Math.max(1, q.ey - q.yb)));      // 0 beside the plaque, 1 at rest on the floor
+      const x = q.x0 + (q.ex - q.x0) * k + q.sw * Math.sin(q.ph + t * 7) * (1 - k);
+      put(q.e, "transform", `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${(q.rot * t).toFixed(0)}deg) scaleY(${(1 - 0.45 * k).toFixed(3)})`);
+    });
+    put(backdropEl, "transform", "translate3d(0," + (-28 * p).toFixed(1) + "px,0) scale(1.08)");
   }
   // one frame loop, only while scrolling near the calendar: it eases toward the scroll position (a time constant of
   // 90 ms smooths a mouse wheel's steps without lagging a finger) and stops once it has arrived
@@ -578,35 +647,32 @@
     if (!calRaf) calT = 0;
   }
   const calKick = () => { if (calNear && !calRaf) calRaf = requestAnimationFrame(calFrame); };
-  // the paintings and the velvet load once the guest is about a screen away (not with the opening)
+  // the medallion, the rangoli, the couple and the velvet load once the guest is about a screen away (not with the
+  // opening), decoded before they show, so the first turn never waits on a picture
+  const ART = ["assets/img/cal/medallion.webp", "assets/img/cal/floor_mask.webp", "assets/img/cal/couple.webp"];
+  let artAsked = false;
   const loadArt = () => {
-    if (datesEl.classList.contains("art")) return;
-    datesEl.classList.add("art");
-    $$(".month-art[data-art]", pagesEl).forEach((a) => { a.style.backgroundImage = `url("assets/img/cal/${a.dataset.art}.webp")`; });
+    if (artAsked) return;
+    artAsked = true;
+    Promise.all(ART.map((src) => { const im = new Image(); im.src = src; return im.decode ? im.decode().catch(() => 0) : 0; }))
+      .then(() => datesEl.classList.add("art"));
   };
   new IntersectionObserver((entries) => { if (entries[entries.length - 1].isIntersecting) loadArt(); },
     { rootMargin: "120% 0px" }).observe(track);
-  if (reduced) calRender(1);
-  else {
-    calMeasure();
+  calMeasure();
+  if (reduced) {
+    calRender(1);
+    addEventListener("resize", () => { calMeasure(); calRender(1); });
+  } else {
     addEventListener("scroll", calKick, { passive: true });
     addEventListener("resize", () => { calMeasure(); calKick(); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { calMeasure(); calKick(); });
     new IntersectionObserver((entries) => {
       calNear = entries[entries.length - 1].isIntersecting;
-      calEl.classList.toggle("near", calNear);               // the page layers exist before the guest gets there
+      calEl.classList.toggle("near", calNear);               // the layers exist before the guest gets there
       calKick();
     }, { rootMargin: "60% 0px" }).observe(track);
   }
-  // a string of pearls hanging beside the calendar
-  (() => {
-    let svg = "";
-    for (let i = 0; i < 34; i++) {
-      const t = i / 33, x = 30 + 22 * Math.sin(t * Math.PI * 1.15) - 10 * t, y = 8 + 240 * t;
-      svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(3.4 - 0.8 * Math.sin(t * Math.PI)).toFixed(2)}" fill="url(#pg)"/>`;
-    }
-    $("#pearls").innerHTML = '<defs><radialGradient id="pg" cx="35%" cy="30%"><stop offset="0" stop-color="#fffaf0"/><stop offset=".55" stop-color="#f1e2c4"/><stop offset="1" stop-color="#a88a5a"/></radialGradient></defs>' + svg;
-  })();
 
   // ------------------------------------------------------------------ countdown to the muhurta, then the time since
   // v_5 (2026-12-24, user: "i want it in the format like minus year,month,day,hours,minites,seconds / after the 11.30

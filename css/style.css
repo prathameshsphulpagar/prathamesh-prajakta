@@ -280,71 +280,114 @@ a { color: inherit; }
   mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
 #dates.art .cal-backdrop { background-image: url("../assets/img/cal/backdrop.webp"); }
 .cal-stage { position: relative; padding: 2vh 0; padding: 2svh 0; }
-/* the calendar scales with --cw, its width: the column, and on short screens the height left for it */
-.calendar-wrap { --cw: min(86vw, 340px, max(240px, calc((95vh - 180px) / 1.36)));
-  --cw: min(86vw, 340px, max(240px, calc((95svh - 180px) / 1.36)));   /* never below 240 px: a shorter screen scrolls it */
-  --ph: calc(var(--cw) * 1.18); position: relative; width: var(--cw); margin: calc(var(--cw) * .09) auto 0; }
-.calendar-wrap.reveal { transform: none; transition: opacity .6s ease; }
-.pearls { position: absolute; left: -26px; top: calc(var(--cw) * .3); width: 60px; height: calc(var(--cw) * .78); z-index: 60;
-  overflow: visible; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .5)); }
-/* the board: lacquered wine-black, a double gold frame, a deep shadow and a faint gold glow */
-.calendar { position: relative; z-index: 1; padding: calc(var(--cw) * .085) calc(var(--cw) * .035) calc(var(--cw) * .05);
-  border-radius: 8px; border: 2px solid var(--gold); background: radial-gradient(120% 70% at 50% 0, #3c070c, #1a0204 70%);
-  box-shadow: inset 0 0 0 4px #1a0204, inset 0 0 0 5px rgba(236, 212, 154, .5), 0 24px 40px -12px rgba(0, 0, 0, .8),
-    0 0 50px rgba(201, 161, 90, .14); }
-/* the pages hang on gold binder rings. The depth sits on the pages' own parent (on .calendar it never reached them) */
-.cal-pages { position: relative; height: var(--ph); -webkit-perspective: calc(var(--cw) * 3.4); perspective: calc(var(--cw) * 3.4); }
-.cal-pages::after { content: ""; position: absolute; left: 1.5%; right: 1.5%; bottom: -5px; height: 5px; border-radius: 0 0 3px 3px;
-  background: repeating-linear-gradient(#efe4cf 0 1px, #b39d77 1px 2px); }            /* the pad's edge under the pages */
-.cal-rings, .holes { position: absolute; left: 7%; right: 7%; display: flex; justify-content: space-between; pointer-events: none; }
-.cal-rings { top: calc(var(--cw) * -.065); height: calc(var(--cw) * .115); z-index: 50; }
-.cal-rings i, .holes i { position: relative; width: calc(var(--cw) * .032); }
-.cal-rings i::before { content: ""; position: absolute; left: 18%; right: 18%; top: 0; bottom: 0; border-radius: 99px;
-  background: linear-gradient(90deg, #6a4614, #f6dea0 38%, #c9a15a 60%, #5a3a10); box-shadow: 0 2px 2px rgba(0, 0, 0, .55); }
-.holes { top: calc(var(--cw) * .022); height: calc(var(--cw) * .03); }
-.holes i { border-radius: 50%; background: radial-gradient(closest-side, #1a0204 62%, rgba(26, 2, 4, .35) 80%, transparent); }
-/* a page: two segments bending at 46 % of its height (the lower one curls as it lifts), each with a front (its share of
-   the page, .pc) and a paper back. app.js sets the angles, shades and fades from the scroll (no transitions: the scroll
-   is the clock); the fade goes on the faces, as opacity on a 3D page would flatten its curl */
-.page { position: absolute; inset: 0; transform-origin: 50% 0; -webkit-transform-style: preserve-3d; transform-style: preserve-3d; }
-.seg { position: absolute; left: 0; right: 0; -webkit-transform-style: preserve-3d; transform-style: preserve-3d; }
-.seg.s1 { top: 0; height: 46%; }
-.seg.s2 { top: 46%; bottom: 0; transform-origin: 50% 0; }
-.face { position: absolute; inset: 0; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden;
-  opacity: var(--o, 1); }
-.s1 > .face { border-radius: 3px 3px 0 0; }
-.s2 > .face { border-radius: 0 0 3px 3px; }
-.page.last > .face { border-radius: 3px; }
-.face.back { transform: rotateX(180deg); background: linear-gradient(180deg, #eadfca, #d8c8a6); visibility: hidden; }   /* app.js shows it past 90deg */
-.calendar.near .page, .calendar.near .s2 { will-change: transform; }
-.pc { position: absolute; left: 0; right: 0; top: 0; height: var(--ph); color: #3a2414;
-  padding: calc(var(--cw) * .075) calc(var(--cw) * .04) 0;
-  background: radial-gradient(120% 60% at 20% 10%, #fbf7ef 0, transparent 60%), radial-gradient(90% 50% at 90% 70%, #efe4d0 0, transparent 70%), var(--ivory);
-  box-shadow: inset 0 0 calc(var(--cw) * .09) rgba(160, 120, 60, .2); }
-.s2 .pc { top: calc(var(--ph) * -.46); }
-.shade, .sheen, .sweep { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
-.shade { background: linear-gradient(180deg, rgba(70, 35, 10, .25), rgba(50, 20, 5, .6)); }
-.sheen { background: linear-gradient(180deg, rgba(255, 246, 225, .75), rgba(255, 246, 225, 0) 22%); }
-.sweep { opacity: 1; transform: translateX(-120%);
-  background: linear-gradient(105deg, transparent 36%, rgba(255, 228, 160, .5) 50%, transparent 64%); }
-/* the shadow a lifting page throws on the one under it */
-.cast { position: absolute; inset: 0; pointer-events: none; opacity: 0; transform-origin: 50% 0; border-radius: 3px;
-  background: linear-gradient(180deg, rgba(30, 10, 4, .55), rgba(30, 10, 4, .2) 45%, transparent 85%); }
-/* (the band's class must not be "art": #dates gets .art when the pictures load, and Safari then gave the whole section
-   the band's 2.1 : 1 shape, cutting the calendar and the countdown off) */
-.month-art { width: 100%; aspect-ratio: 2.1; height: auto; margin: 0 auto calc(var(--cw) * .012); background: 50% 50% / contain no-repeat; }
-.pc h3 { font-size: calc(var(--cw) * .095); font-weight: 600; line-height: 1; color: #3a2414; }
-.pc .yr { font-size: calc(var(--cw) * .036); letter-spacing: .5em; color: #8a6a3a; font-weight: 700; margin: calc(var(--cw) * .012) 0 calc(var(--cw) * .026); }
-.grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: calc(var(--cw) * .006); font-size: calc(var(--cw) * .05); }
-.grid .wd { font-size: calc(var(--cw) * .034); font-weight: 700; color: #9a7a4a; }
-.grid .su { color: var(--ruby); }                                  /* Sundays in red, as on the calendars at home */
-.grid .d { position: relative; z-index: 0; height: calc(var(--cw) * .072); line-height: calc(var(--cw) * .072); }
-.grid .d svg { position: absolute; left: 50%; top: 50%; width: calc(var(--cw) * .135); height: calc(var(--cw) * .112);
-  transform: translate(-50%, -50%) rotate(-8deg); overflow: visible; }
-.grid .d path { fill: none; stroke: #b0182a; stroke-width: 2.8; stroke-linecap: round; stroke-dasharray: 140; stroke-dashoffset: 140;
+/* v_5 (2026-12-24, user: "chnage the calander shaped its too square ... match the vibe of western theme dance and all
+   still have bit indian touch"): an oval gilt ballroom medallion twirling on the opening's gold ring stage under a
+   follow-spot. --mw is the gilt oval's outer width; the Agnes medallion (medallion.webp, 784 x 1154 px) is drawn at --k
+   CSS px per image px: its oval spans x 8..775, y 58..1060 (centre 391.5, 559), the crest's tip y 8, the lotus bud's
+   y 1145, the opening x 103..679, y 152..966. The fit: app.js pins the stretch when the stage + 52 px is within 97 % of
+   the screen; the stage is the title (1.1 x its size) + the subtitle (31.55 px) + 4svh + 14 px + 1165 / 768 x mw, so mw
+   is that bound less 6 px of slack: 299 on the iPhone 16 (393 x 690), 231 on the iPhone SE (375 x 548), 300 on a
+   computer; 226 at least (shorter screens scroll it unpinned). No aspect-ratio, no overflow: hidden above the sticky */
+.tw { --mw: min(76vw, 300px, max(226px, calc((93vh - 103.5px - 1.1 * clamp(44px, 13.5vw, 54px)) * .6592)));
+  --mw: min(76vw, 300px, max(226px, calc((93svh - 103.5px - 1.1 * clamp(44px, 13.5vw, 54px)) * .6592)));
+  --k: calc(var(--mw) / 768); --fs: calc(var(--mw) * .057);
+  position: relative; width: calc(var(--k) * 784); height: calc(var(--k) * 1165); margin: 14px auto 0; }
+.tw.reveal { transform: none; transition: opacity .6s ease; }
+/* the follow-spot, as on the opening's stage: a cone of warm light from above down to the floor (it starts at the crest,
+   so it never lies over the subtitle) */
+.tw-beam { position: absolute; left: 50%; top: 0; width: calc(var(--mw) * 1.5); height: calc(var(--k) * 1160); margin-left: calc(var(--mw) * -.75);
+  pointer-events: none; opacity: .62;
+  background: radial-gradient(52% 7% at 50% 94%, rgba(255, 226, 160, .32), transparent 70%),
+    conic-gradient(from 162deg at 50% -45%, transparent 0deg, rgba(255, 222, 150, .24) 9deg, rgba(255, 232, 176, .34) 18deg,
+      rgba(255, 222, 150, .24) 27deg, transparent 36deg);
+  -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 90%, transparent); mask-image: linear-gradient(transparent, #000 22%, #000 90%, transparent); }
+/* the ring stage of the opening: a dark floor, the Agnes rangoli inlaid in it, a thin bright ring of light round it */
+.tw-floor { position: absolute; left: 50%; top: calc(var(--k) * 1094); width: calc(var(--mw) * 1.18); height: calc(var(--mw) * .17);
+  margin: calc(var(--mw) * -.085) 0 0 calc(var(--mw) * -.59); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(20, 2, 4, .9), rgba(20, 2, 4, .75) 80%, transparent);
+  box-shadow: 0 0 0 1.5px rgba(255, 236, 190, .85), 0 0 14px 2px rgba(246, 210, 140, .55), inset 0 0 18px rgba(246, 210, 140, .35); }
+.tw-rangoli { position: absolute; left: 50%; top: 50%; width: calc(var(--mw) * 1.1); height: calc(var(--mw) * 1.1);
+  margin: calc(var(--mw) * -.55) 0 0 calc(var(--mw) * -.55); opacity: .62; transform: scaleY(.1545); }
+#dates.art .tw-rangoli { background: linear-gradient(135deg, #f6dea0, #c9a15a 45%, #8a6024);
+  -webkit-mask: url("../assets/img/cal/floor_mask.webp") 50% 50% / contain no-repeat; mask: url("../assets/img/cal/floor_mask.webp") 50% 50% / contain no-repeat; }
+.tw-hem { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid rgba(255, 228, 170, .9); opacity: 0;
+  box-shadow: 0 0 10px rgba(246, 210, 140, .6); }
+.tw-spark { position: absolute; left: 50%; top: 50%; width: 26px; height: 10px; margin: -5px 0 0 -13px; border-radius: 50%; opacity: 0;
+  background: radial-gradient(closest-side, #fff6dc, rgba(255, 230, 170, .6) 45%, transparent); }
+.tw-shadow { position: absolute; left: 50%; top: calc(var(--k) * 1094); width: calc(var(--mw) * .5); height: calc(var(--mw) * .06);
+  margin: calc(var(--mw) * -.03) 0 0 calc(var(--mw) * -.25); border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .6), transparent); }
+/* the dancer: rises, falls and leans about its foot (2D, app.js); inside it the medallion turns about its oval's centre */
+.tw-dancer { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--k) * 1154); transform-origin: 49.94% 96%; }
+.tw-body, .tw-shade { position: absolute; inset: 0; transform-origin: 49.94% 48.44%; }
+.tw-frame { position: absolute; inset: 0; background: 0 0 / 100% 100% no-repeat; }
+#dates.art .tw-frame { background-image: url("../assets/img/cal/medallion.webp"); }
+/* the ivory plaque in the opening (4 image px under the moulding), clipped to its oval twice: border-radius for the
+   painting, clip-path for WebKit's composited children */
+.tw-plaque { position: absolute; left: calc(var(--k) * 99); top: calc(var(--k) * 148); width: calc(var(--k) * 585); height: calc(var(--k) * 823);
+  border-radius: 50%; overflow: hidden; -webkit-clip-path: ellipse(50% 50% at 50% 50%); clip-path: ellipse(50% 50% at 50% 50%); color: #3a2414;
+  background: radial-gradient(80% 55% at 40% 22%, #fffbf3 0, transparent 70%), radial-gradient(90% 60% at 70% 85%, #efe3cc 0, transparent 70%), var(--ivory);
+  box-shadow: inset 0 0 calc(var(--k) * 60) rgba(140, 100, 40, .28), inset 0 0 0 calc(var(--k) * 6) rgba(201, 161, 90, .9); }
+.tw-month, .tw-back { position: absolute; inset: 0; visibility: hidden; }
+.tw-month.on, .tw-back.on { visibility: visible; }
+/* its back: the couple in gold (Agnes) on wine enamel, seen mid-turn */
+.tw-back { background: radial-gradient(75% 55% at 50% 45%, #5c0d15 0, #3a060b 58%, #1c0204 100%); box-shadow: inset 0 0 calc(var(--k) * 70) rgba(0, 0, 0, .55); }
+#dates.art .tw-back { background: url("../assets/img/cal/couple.webp") 50% 56% / 70% auto no-repeat,
+  radial-gradient(75% 55% at 50% 45%, #5c0d15 0, #3a060b 58%, #1c0204 100%); }
+.tw-back::before { content: ""; position: absolute; inset: 4.5%; border-radius: 50%; border: 1px solid rgba(236, 212, 154, .5); }
+/* the turn's shading over the medallion (its own layer: only its opacity and transform change) and the gilt edge seen
+   side-on */
+.tw-shade { display: none; pointer-events: none; opacity: 0; background: #1a0604; }
+#dates.art .tw-shade { display: block;
+  -webkit-mask-image: url("../assets/img/cal/medallion.webp"), radial-gradient(37.31% 35.66% at 49.94% 48.48%, #000 99%, transparent 100%);
+  mask-image: url("../assets/img/cal/medallion.webp"), radial-gradient(37.31% 35.66% at 49.94% 48.48%, #000 99%, transparent 100%);
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.tw-rim { position: absolute; left: 50%; top: calc(var(--k) * 58); width: calc(var(--k) * 28); height: calc(var(--k) * 1002);
+  margin-left: calc(var(--k) * -14.5); border-radius: 50%; opacity: 0; background: linear-gradient(90deg, #6a4614, #f6dea0 40%, #c9a15a 62%, #5a3a10); }
+/* a glint on the lotus crest as the edge catches the light */
+.tw-glint { position: absolute; left: 50%; top: calc(var(--k) * 62); width: calc(var(--mw) * .13); height: calc(var(--mw) * .13);
+  margin: calc(var(--mw) * -.065) 0 0 calc(var(--mw) * -.065); opacity: 0; pointer-events: none;
+  background: radial-gradient(closest-side, #fffaf0, rgba(255, 236, 190, .55) 22%, transparent 60%),
+    linear-gradient(transparent 48.5%, rgba(255, 246, 220, .95) 50%, transparent 51.5%),
+    linear-gradient(90deg, transparent 48.5%, rgba(255, 246, 220, .95) 50%, transparent 51.5%);
+  -webkit-mask-image: radial-gradient(closest-side, #000, transparent); mask-image: radial-gradient(closest-side, #000, transparent); }
+/* one month on the plaque (--fs: its type scale; the rows scale with --fs, only the glyphs have floors) */
+.tw-month { font-size: var(--fs); line-height: 1.2; }
+.tw-lotus { position: absolute; left: 50%; top: 6%; width: calc(var(--fs) * 3.4); height: calc(var(--fs) * 1.13); margin-left: calc(var(--fs) * -1.7); }
+.tw-month h3 { position: absolute; left: 0; right: 0; top: 11%; font-family: var(--script); font-weight: 400; font-size: calc(var(--fs) * 2.3);
+  line-height: 1.2; color: var(--ruby); }
+.tw-month .yr { position: absolute; left: 0; right: 0; top: 25.6%; font-size: max(11px, calc(var(--fs) * .74)); line-height: 1.3; font-weight: 700;
+  color: #74572d; font-variant-numeric: lining-nums; }
+.tw-month .yr b { font-weight: 700; letter-spacing: .4em; margin-right: -.4em; }
+.tw-month .yr i { display: inline-block; width: 4px; height: 4px; margin: 0 .6em; border-radius: 50%; background: #b0182a; vertical-align: middle; }
+.tw-month .yr span { font-family: var(--deva); font-weight: 400; font-size: 1.04em; letter-spacing: 0; }   /* Lohit has one weight: never a faux bold */
+.tw-rule { position: absolute; left: 32%; right: 32%; top: 31.8%; height: 1px; background: linear-gradient(90deg, transparent, #c9a15a 30%, #c9a15a 70%, transparent); }
+.tw-grid { position: absolute; left: 50%; top: 33.4%; width: calc(var(--fs) * 10.8); margin-left: calc(var(--fs) * -5.4);
+  display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: calc(var(--fs) * 1.28); row-gap: calc(var(--fs) * .18);
+  font-size: max(13px, var(--fs)); line-height: calc(var(--fs) * 1.28); font-weight: 600; font-variant-numeric: lining-nums; }
+.tw-grid .wd { font-size: max(11px, calc(var(--fs) * .7)); font-weight: 700; color: #6f5428; }
+.tw-grid .su { color: var(--ruby); }                                  /* Sundays in red, as on the calendars at home */
+.tw-grid .d { position: relative; z-index: 0; }
+.tw-grid .d svg { position: absolute; left: 50%; top: 50%; width: calc(var(--fs) * 2.25); height: calc(var(--fs) * 1.86);
+  margin: calc(var(--fs) * -.93) 0 0 calc(var(--fs) * -1.125); transform: rotate(-8deg); overflow: visible; }
+.tw-grid .d path { fill: none; stroke: #b0182a; stroke-width: 2.8; stroke-linecap: round; stroke-dasharray: 140; stroke-dashoffset: 140;
   visibility: hidden; }
-.grid .glow { position: absolute; z-index: -1; left: 50%; top: 50%; width: calc(var(--cw) * .2); height: calc(var(--cw) * .2);
-  transform: translate(-50%, -50%); border-radius: 50%; opacity: 0; background: radial-gradient(closest-side, rgba(236, 190, 90, .6), transparent); }
+.tw-grid .glow { position: absolute; z-index: -1; left: 50%; top: 50%; width: calc(var(--fs) * 3.4); height: calc(var(--fs) * 3.4);
+  margin: calc(var(--fs) * -1.7) 0 0 calc(var(--fs) * -1.7); border-radius: 50%; opacity: 0;
+  background: radial-gradient(closest-side, rgba(236, 190, 90, .6), transparent); }
+/* the wedding month says what the two circles are (from the details: each day's title, the muhurta's time) */
+.tw-note { position: absolute; left: 0; right: 0; top: 73.4%; font-style: italic; font-size: max(12px, calc(var(--fs) * .78)); line-height: 1.3;
+  color: #5e3f22; opacity: 0; }
+.tw-note b { font-style: normal; font-weight: 700; color: #b0182a; }
+/* the finale: marigold petals and gold sparks fall beside the medallion and settle on the ring stage at its foot */
+.tw-petals { position: absolute; inset: 0; pointer-events: none; }
+.tw-petals i { position: absolute; left: 0; top: 0; width: 14px; height: 9px; margin: -4.5px 0 0 -7px; opacity: 0;
+  border-radius: 60% 40% 60% 40% / 70% 50% 50% 30%; background: radial-gradient(70% 90% at 30% 40%, #ffb347, #f0780f 60%, #c2410c); }
+.tw-petals i.y { background: radial-gradient(70% 90% at 30% 40%, #ffe066, #f4b400 60%, #c98a00); }
+.tw-petals i.g { width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: #fff3c4; box-shadow: 0 0 6px #f6d28c; }
+/* layers for what moves, only while the stretch is near (app.js .near) */
+#calendar.near .tw-dancer, #calendar.near .tw-body, #calendar.near .tw-shade, #calendar.near .tw-rim, #calendar.near .tw-glint,
+#calendar.near .tw-rangoli, #calendar.near .tw-hem, #calendar.near .tw-spark, #calendar.near .tw-shadow, #calendar.near .tw-petals i { will-change: transform, opacity; }
+#calendar.near .tw-beam { will-change: opacity; }
 
 /* ---------------------------------------------------------------- 4. timeline */
 #schedule { padding-top: calc(22px + clamp(40px, 6vh, 64px)); padding-top: calc(22px + clamp(40px, 6svh, 64px)); }   /* the lace + the rhythm */

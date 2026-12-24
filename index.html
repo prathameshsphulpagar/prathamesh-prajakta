@@ -14,7 +14,7 @@
   <!-- v_4: the two fonts the glitter card is written in, fetched with the page (WOFF2 subsets, 100 KB together) -->
   <link rel="preload" href="assets/fonts/GreatVibes-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/CormorantGaramond-Italic-VF.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=a51ff177">
+  <link rel="stylesheet" href="css/style.css?v=0fc5efc7">
 </head>
 <body>
   <main id="app">
@@ -134,19 +134,27 @@
     <!-- ============ 3. save the date: turn the calendar pages ============ -->
     <section id="dates" class="sec wine" aria-label="Save the date">
       <!-- v_4.2: the calendar's own stretch of the page: while the guest scrolls through it, the title and the calendar
-           stay pinned on screen and the scroll turns the pages (app.js, style.css #calTrack). The look (2026-12-23):
-           wine velvet behind a ring-bound wall calendar, a painting on each month (Agnes AI, web/make_calendar_art.py) -->
+           stay pinned on screen and the scroll turns the months (app.js, style.css #calTrack). v_5 (2026-12-24): an oval
+           gilt ballroom medallion (Agnes AI: rococo scrolls, a lotus crest, a lotus-bud foot, rubies) twirls from month to
+           month on the opening's gold ring stage (web/make_calendar_art.py medallion / floor / couple) -->
       <div class="cal-track" id="calTrack">
         <div class="cal-sticky" id="calSticky">
           <div class="cal-backdrop" id="calBackdrop" aria-hidden="true"></div>
           <div class="cal-stage" id="calStage">
             <h2 class="title script reveal" data-k="save_title"></h2>
             <p class="sub reveal" data-k="save_sub"></p>
-            <div class="calendar-wrap reveal">
-              <svg class="pearls" id="pearls" viewBox="0 0 60 260" aria-hidden="true"></svg>
-              <div class="calendar" id="calendar">
-                <div class="cal-rings" id="calRings" aria-hidden="true"></div>
+            <!-- the medallion on its stage. #calendar never moves (the unpinned fallback measures it); .tw-dancer rises,
+                 falls and leans; .tw-body turns (perspective() in its own transform, no preserve-3d); app.js builds the
+                 three months into .tw-plaque and the label for screen readers -->
+            <div class="tw reveal" id="calendar" role="img">
+              <i class="tw-beam"></i>
+              <div class="tw-floor"><i class="tw-rangoli"></i><i class="tw-hem"></i><i class="tw-hem"></i><i class="tw-spark"></i></div>
+              <i class="tw-shadow"></i>
+              <div class="tw-dancer">
+                <div class="tw-body"><div class="tw-plaque"><div class="tw-back"></div></div><i class="tw-frame"></i></div>
+                <i class="tw-shade"></i><i class="tw-rim"></i><i class="tw-glint"></i>
               </div>
+              <div class="tw-petals"></div>
             </div>
           </div>
         </div>
@@ -257,8 +265,8 @@
   <div class="toast" id="toast" role="status"></div>
 
   <!-- v_4: deferred: fetched alongside the page, run (in this order) once it is parsed -->
-  <script src="js/details.js?v=f097e6f8" defer></script>
+  <script src="js/details.js?v=c243024a" defer></script>
   <script src="js/music.js?v=778b2698" defer></script>
-  <script src="js/app.js?v=25e7e663" defer></script>
+  <script src="js/app.js?v=b9a95394" defer></script>
 </body>
 </html>

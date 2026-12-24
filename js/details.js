@@ -17,6 +17,20 @@ window.INVITE = {
  "letter_sign": "Prathamesh & Prajakta",
  "save_title": "Save the date",
  "save_sub": "Turn the pages to our day",
+ "months_mr": [
+  "जानेवारी",
+  "फेब्रुवारी",
+  "मार्च",
+  "एप्रिल",
+  "मे",
+  "जून",
+  "जुलै",
+  "ऑगस्ट",
+  "सप्टेंबर",
+  "ऑक्टोबर",
+  "नोव्हेंबर",
+  "डिसेंबर"
+ ],
  "save_line": "Wednesday, 10 February 2027",
  "timezone": "Asia/Kolkata",
  "days": [
