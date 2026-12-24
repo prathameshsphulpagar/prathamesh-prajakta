@@ -549,6 +549,8 @@
     pinned = canPin && stageEl.offsetHeight + 52 <= document.documentElement.clientHeight * 0.97;   // + the Reply button
     datesEl.classList.toggle("scrub", pinned);
     stickyH = stickyEl.offsetHeight;
+    fenceY = pinned ? track.getBoundingClientRect().top + scrollY + track.offsetHeight - stickyH : 1e9;   // the stretch's end
+    fenceLastY = scrollY;
     // the medallion's scale (CSS px per px of medallion.webp) and everything the frames need, so they read no layout
     K = calEl.offsetWidth / 784; MW = 768 * K; PERSP = 4 * MW;
     const cx = calEl.offsetWidth / 2, cy = 1094 * K;
@@ -686,6 +688,35 @@
     if (!calRaf) calT = 0;
   }
   const calKick = () => { if (calNear && !calRaf) calRaf = requestAnimationFrame(calFrame); };
+  // v_5.3 (user: "issue is if we scroll to fast it is locking ok but once feb is there it take same momentum and fastly
+  // go down ... even someone scroll too fast and feb came then it should stop there and they again need to scroll"): a
+  // fence at the end of the stretch. A scroll that would carry the page past it while the dance is still behind (February
+  // not yet finished on screen) is stopped there: the page is put back exactly at the end and held for a moment (on a
+  // touch screen the page is briefly made unscrollable, which ends the fling); the dance plays on to February, and the
+  // guest scrolls again to go on. Once the dance has caught up, nothing is stopped. Not a CSS scroll snap: on iPhones
+  // scroll-snap-stop has been passed over during momentum, and snapping the page can end momentum everywhere (WebKit bugs
+  // 228686, 243582). The site's own jumps past it (the Reply link, keyboard Tab) pass freely.
+  let fenceY = 1e9, fenceLastY = -1, fencePass = 0, holdUntil = 0;
+  const coarse = matchMedia("(pointer: coarse)").matches, rootEl = document.documentElement;
+  const jumpTo = (y) => {                                  // at once, whatever html's smooth scroll-behavior says
+    rootEl.style.scrollBehavior = "auto";
+    scrollTo(0, y);
+    rootEl.style.scrollBehavior = "";
+  };
+  function calFence() {
+    if (!pinned) return;
+    const y = scrollY, now = performance.now();
+    if (now < holdUntil) { if (y > fenceY + 1) jumpTo(fenceY); }   // held: the fling runs out against the fence
+    else if (fenceLastY >= 0 && fenceLastY <= fenceY + 1 && y > fenceY + 1 && calCur >= 0 && calCur < 0.995 && now > fencePass) {
+      holdUntil = now + 650;
+      jumpTo(fenceY);
+      if (coarse) { rootEl.style.overflow = "hidden"; setTimeout(() => { rootEl.style.overflow = ""; }, 650); }
+      calKick();
+    }
+    fenceLastY = scrollY;
+  }
+  document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest('a[href^="#"]')) fencePass = performance.now() + 4000; }, true);
+  addEventListener("keydown", (e) => { if (e.key === "Tab") fencePass = performance.now() + 1500; });
   // the medallion, the rangoli, the couple and the velvet load once the guest is about a screen away (not with the
   // opening), decoded before they show, so the first turn never waits on a picture
   const ART = ["assets/img/cal/medallion.webp", "assets/img/cal/medallion_solid.webp", "assets/img/cal/floor_mask.webp", "assets/img/cal/couple.webp",
@@ -704,7 +735,7 @@
     calRender(1);
     addEventListener("resize", () => { calMeasure(); calRender(1); });
   } else {
-    addEventListener("scroll", calKick, { passive: true });
+    addEventListener("scroll", () => { calFence(); calKick(); }, { passive: true });
     addEventListener("resize", () => { calMeasure(); calKick(); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { calMeasure(); calKick(); });
     new IntersectionObserver((entries) => {
