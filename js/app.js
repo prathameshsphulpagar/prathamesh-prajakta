@@ -485,19 +485,17 @@
       const su = (first + d - 1) % 7 === 6 ? " su" : "";
       cells += `<span class="d${su}${mark ? " mark" : ""}">${mark ? '<i class="glow"></i>' : ""}${d}${mark ? '<svg viewBox="0 0 46 38"><path pathLength="140" d="M30 5C18 1 4 7 4 19s12 16 22 15 17-7 16-16S33 3 22 4"/></svg>' : ""}</span>`;
     }
-    const mr = (D.months_mr || [])[m.getMonth()];         // the month's Marathi name, as on the calendars at home
-    const note = i === months.length - 1 ? `<p class="tw-note">${D.days.map((d) => `<b>${+d.date.slice(8)}</b> · ${d.title}` +
-      (muh && muh.day === d ? `, ${muh.e.time}` : "")).join("<br>")}</p>` : "";
+    const note = i === months.length - 1 ? `<p class="tw-note">${D.days.map((d) => `<b>${+d.date.slice(8)}</b> · ${d.cal_note || d.title}`).join("<br>")}</p>` : "";
     const el = document.createElement("div");
     el.className = "tw-month" + (i ? "" : " on");
     el.innerHTML = `<svg class="tw-lotus" aria-hidden="true"><use href="#invLotus"/></svg><h3>${m.toLocaleString("en-GB", { month: "long" })}</h3>` +
-      `<p class="yr"><b>${m.getFullYear()}</b>${mr ? `<i></i><span lang="mr">${mr}</span>` : ""}</p><i class="tw-rule"></i>` +
+      `<p class="yr"><b>${m.getFullYear()}</b></p><i class="tw-rule"></i>` +
       `<div class="tw-grid">${cells}</div>${note}`;
     plaque.insertBefore(el, backEl);
     return el;
   });
   // role="img": what a screen reader says instead of three grids
-  calEl.setAttribute("aria-label", `${D.save_title}: ` + D.days.map((d) => `${d.label}, ${d.title.toLowerCase()}` +
+  calEl.setAttribute("aria-label", `${D.save_title}: ` + D.days.map((d) => `${d.label}, ${(d.cal_note || d.title).toLowerCase()}` +
     (muh && muh.day === d ? `, muhurta ${muh.e.time} ${muh.e.ampm}` : "")).join("; "));
   const circles = $$(".d.mark path", plaque), glows = $$(".d.mark .glow", plaque), noteEl = $(".tw-note", plaque);
   // marigold petals and gold sparks: fixed lanes and rest places, so where each one is is a pure function of the scroll
@@ -687,7 +685,6 @@
     const units = {};
     $$("[data-u]", el).forEach((n) => { units[n.dataset.u] = n; });
     const signEl = $("#cdSign"), marriedEl = $("#cdMarried"), titleEl = $(".cd-title", el);
-    const pad = (n, k = 2) => String(n).padStart(k, "0");
     // from a to b (a <= b, ms): whole calendar months first (a day that a shorter month lacks becomes its last day),
     // then what is left in days, hours, minutes and seconds
     function span(a, b) {
@@ -718,7 +715,7 @@
         wed = after;
       }
       const t = after ? span(end, now) : span(now, end);
-      const v = { y: String(t.y), mo: pad(t.mo), d: pad(t.d), h: pad(t.h), m: pad(t.m), s: pad(t.s) };
+      const v = { y: String(t.y), mo: String(t.mo), d: String(t.d), h: String(t.h), m: String(t.m), s: String(t.s) };   // no leading zeros
       for (const k in v) {
         if (units[k].textContent === v[k]) continue;
         units[k].textContent = v[k];

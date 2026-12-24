@@ -285,13 +285,14 @@ a { color: inherit; }
    follow-spot. --mw is the gilt oval's outer width; the Agnes medallion (medallion.webp, 784 x 1154 px) is drawn at --k
    CSS px per image px: its oval spans x 8..775, y 58..1060 (centre 391.5, 559), the crest's tip y 8, the lotus bud's
    y 1145, the opening x 103..679, y 152..966. The fit: app.js pins the stretch when the stage + 52 px is within 97 % of
-   the screen; the stage is the title (1.1 x its size) + the subtitle (31.55 px) + 4svh + 14 px + 1165 / 768 x mw, so mw
-   is that bound less 6 px of slack: 299 on the iPhone 16 (393 x 690), 231 on the iPhone SE (375 x 548), 300 on a
-   computer; 226 at least (shorter screens scroll it unpinned). No aspect-ratio, no overflow: hidden above the sticky */
-.tw { --mw: min(76vw, 300px, max(226px, calc((93vh - 103.5px - 1.1 * clamp(44px, 13.5vw, 54px)) * .6592)));
-  --mw: min(76vw, 300px, max(226px, calc((93svh - 103.5px - 1.1 * clamp(44px, 13.5vw, 54px)) * .6592)));
+   the screen; the stage is the title (1.1 x its size) + 4svh + 22 px + 1165 / 768 x mw (the subtitle went in v_5.1:
+   "remove the turn the pages to our date too"), so mw is that bound less 6 px of slack: 299 on the iPhone 16
+   (393 x 690), 300 on a computer, smaller on short screens; 226 at least (shorter screens scroll it unpinned).
+   No aspect-ratio, no overflow: hidden above the sticky */
+.tw { --mw: min(76vw, 300px, max(226px, calc((93vh - 80px - 1.1 * clamp(44px, 13.5vw, 54px)) * .6592)));
+  --mw: min(76vw, 300px, max(226px, calc((93svh - 80px - 1.1 * clamp(44px, 13.5vw, 54px)) * .6592)));
   --k: calc(var(--mw) / 768); --fs: calc(var(--mw) * .057);
-  position: relative; width: calc(var(--k) * 784); height: calc(var(--k) * 1165); margin: 14px auto 0; }
+  position: relative; width: calc(var(--k) * 784); height: calc(var(--k) * 1165); margin: 22px auto 0; }
 .tw.reveal { transform: none; transition: opacity .6s ease; }
 /* the follow-spot, as on the opening's stage: a cone of warm light from above down to the floor (it starts at the crest,
    so it never lies over the subtitle) */
@@ -358,8 +359,6 @@ a { color: inherit; }
 .tw-month .yr { position: absolute; left: 0; right: 0; top: 25.6%; font-size: max(11px, calc(var(--fs) * .74)); line-height: 1.3; font-weight: 700;
   color: #74572d; font-variant-numeric: lining-nums; }
 .tw-month .yr b { font-weight: 700; letter-spacing: .4em; margin-right: -.4em; }
-.tw-month .yr i { display: inline-block; width: 4px; height: 4px; margin: 0 .6em; border-radius: 50%; background: #b0182a; vertical-align: middle; }
-.tw-month .yr span { font-family: var(--deva); font-weight: 400; font-size: 1.04em; letter-spacing: 0; }   /* Lohit has one weight: never a faux bold */
 .tw-rule { position: absolute; left: 32%; right: 32%; top: 31.8%; height: 1px; background: linear-gradient(90deg, transparent, #c9a15a 30%, #c9a15a 70%, transparent); }
 .tw-grid { position: absolute; left: 50%; top: 33.4%; width: calc(var(--fs) * 10.8); margin-left: calc(var(--fs) * -5.4);
   display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: calc(var(--fs) * 1.28); row-gap: calc(var(--fs) * .18);

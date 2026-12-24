@@ -17,20 +17,6 @@ window.INVITE = {
  "letter_sign": "Prathamesh & Prajakta",
  "save_title": "Save the date",
  "save_sub": "Turn the pages to our day",
- "months_mr": [
-  "जानेवारी",
-  "फेब्रुवारी",
-  "मार्च",
-  "एप्रिल",
-  "मे",
-  "जून",
-  "जुलै",
-  "ऑगस्ट",
-  "सप्टेंबर",
-  "ऑक्टोबर",
-  "नोव्हेंबर",
-  "डिसेंबर"
- ],
  "save_line": "Wednesday, 10 February 2027",
  "timezone": "Asia/Kolkata",
  "days": [
@@ -65,7 +51,8 @@ window.INVITE = {
      "name": "Haldi",
      "note": "Turmeric, laughter and blessings"
     }
-   ]
+   ],
+   "cal_note": "The engagement day"
   },
   {
    "date": "2027-02-10",
@@ -86,10 +73,11 @@ window.INVITE = {
      "name": "Wedding",
      "note": "The auspicious muhurta"
     }
-   ]
+   ],
+   "cal_note": "The wedding day"
   }
  ],
- "countdown_to": "2026-12-24T13:30:00+05:30",
+ "countdown_to": "2026-12-24T17:00:00+05:30",
  "venue": {
   "name": "Shree Ganesh Garden Lawns & Banquet",
   "address": "Sinhgad Rd, near Nanded, Nanded Fata, Pandurang Industrial Area, Nanded, Pune, Maharashtra 411068",
