@@ -301,13 +301,27 @@
   // good"): its curtains open and the camera travels in once, then frame 150 (5.0 s, the dance's first step) to the
   // end loops seamlessly: the last 5 s glide back into that frame's hold (ai_research wedding README 3.23-3.25). The
   // web copy has a keyframe exactly there, so the jump back is a quick seek; it is made while the last frame shows
-  // (requestVideoFrameCallback), so that frame is not held; `ended` as the fallback. 5.001 lies inside frame 150.
+  // (requestVideoFrameCallback), so that frame is not held; the film's own loop as the fallback (v_6.1, below). 5.001
+  // lies inside frame 150.
   // v_4: the opening gesture starts it hidden (.hold, the stage showing the same closed curtains as its background);
   // 0.9 s on it goes back to its first frame and shows, so the curtains part just as before. A playing video needs no
   // further permission, so no timer can be refused. Should the phone refuse it all the same, the stage shows the
   // dance's first step as a still (.still) rather than the closed curtains, the page opens after 4 s, and the next tap
   // plays the dance from that step.
+  // v_6.1 (2026-12-25; reported: left open about 3 minutes, the dance froze and stopped looping): the film never ends
+  // any more. The jump back needs a frame callback for the last frame, which is on screen for 33 ms; whenever none came
+  // (frames dropped or throttled; in Safari a callback asked for just after a seek may never come, WebKit bug 283662,
+  // which left every later loop to the fallback), the film ran into its end, where the browser pauses it, and `ended`
+  // had to start it again from here, outside any tap: refused, the stage froze on the still until a tap; cut short
+  // (AbortError, ignored), the dance stood still for good, nothing looked at it again. Any loop could fall into it, so
+  // it could hold for a few loops, then stop. A late callback races the end as well (seen in a slowed-down test: the
+  // player had ended when the jump came). Now the film has `loop`: past its end the browser goes back to 0 and plays
+  // on by itself, never paused, and that seek is turned at once to the first step; half a second after each seek the
+  // playhead must have moved, or the dance is started again; the watcher asks for its next frame before it seeks, and
+  // again after a seek that left it without frames, and while its callbacks come only every few frames it jumps from
+  // the last one before the end; a pause the page did not make, while the page is on screen, is undone a moment later.
   const LOOP_FROM = 5.001;
+  dance.loop = true;
   const playDance = () => playVideo(dance, resumeDance, () => { if (state === "invitation") stillStage(); });
   function resumeDance() {
     if (dance.error || dance.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) dance.load();   // a failed fetch: anew
@@ -325,18 +339,56 @@
     setTimeout(unlock, 4000);
   }
   const loopBack = () => { dance.currentTime = LOOP_FROM; playDance(); unlock(); };
-  dance.addEventListener("ended", loopBack);
-  if ("requestVideoFrameCallback" in HTMLVideoElement.prototype) {
-    const watch = (now, meta) => {
-      if (dance.duration && meta.mediaTime >= dance.duration - 0.05) loopBack();
-      dance.requestVideoFrameCallback(watch);
-    };
-    dance.requestVideoFrameCallback(watch);
-  }
-  // back from another app or tab, the dance carries on (should the phone want a tap for that, the retry takes it)
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && state === "invitation" && dance.paused && !retries.has(dance)) playDance();
+  // v_6.1: once the dance is past its opening, any seek back into it (the film's own loop, at its end) goes on to the
+  // first step instead
+  let danceOn = false;
+  dance.addEventListener("timeupdate", () => {
+    if (dance.currentTime >= LOOP_FROM && !stage.classList.contains("hold")) danceOn = true;
   });
+  // (at most once a second: a seek the browser cannot make, with no data at the first step yet, falls back to 0 and would
+  // come straight back here, seek after seek, for ever; then the film plays on from its opening, still looping)
+  let redirected = -1e9;
+  dance.addEventListener("seeking", () => {
+    if (!danceOn || dance.currentTime >= LOOP_FROM - 0.5 || performance.now() - redirected < 1000) return;
+    redirected = performance.now();
+    loopBack();
+  });
+  let rearm = null;
+  if ("requestVideoFrameCallback" in HTMLVideoElement.prototype) {
+    let ask = 0, seen = 0, lastMT = 0;
+    const watch = (now, meta) => {
+      seen = performance.now();
+      ask = dance.requestVideoFrameCallback(watch);   // v_6.1: asked before the seek below, not just after it
+      // v_6.1: the last frame, or, while the callbacks come only every few frames (a busy phone), the last one before
+      // the end (a frame or two early, rather than the end); the playhead too must be there, so that a stale frame
+      // time after a seek never jumps again
+      const step = Math.min(0.12, Math.max(0, meta.mediaTime - lastMT));
+      lastMT = meta.mediaTime;
+      if (dance.duration && meta.mediaTime >= dance.duration - Math.max(0.05, step + 0.01) &&
+          dance.currentTime > dance.duration - 0.5) loopBack();
+    };
+    ask = dance.requestVideoFrameCallback(watch);
+    rearm = () => {                               // no frame for a while, though it plays: the callback was lost
+      if (performance.now() - seen < 250) return;
+      if (dance.cancelVideoFrameCallback) dance.cancelVideoFrameCallback(ask);
+      ask = dance.requestVideoFrameCallback(watch);
+    };
+  }
+  // v_6.1: half a second after a seek, playing with data to play, the playhead must have moved (a jump that lost the
+  // race with the end can leave a phone's player stopped while the page still counts it as playing)
+  dance.addEventListener("seeked", () => {
+    const at = dance.currentTime;
+    setTimeout(() => {
+      if (dance.paused || dance.seeking || document.hidden) return;
+      if (dance.readyState > 2 && Math.abs(dance.currentTime - at) < 0.05) { dance.pause(); playDance(); }
+      if (rearm) rearm();
+    }, 500);
+  });
+  // back from another app or tab, the dance carries on (should the phone want a tap for that, the retry takes it);
+  // v_6.1: so it does a moment after any pause the page did not make while it is on screen
+  const carryOn = () => { if (!document.hidden && state === "invitation" && dance.paused && !retries.has(dance)) playDance(); };
+  document.addEventListener("visibilitychange", carryOn);
+  dance.addEventListener("pause", () => setTimeout(carryOn, 400));
 
   // OPENING -> INVITATION, 0.9 s after the gesture: the curtains part, the names come on the dance's bar lines, the
   // song's button shows; the page may scroll on at the dance's first loop (counted down in the corner), and in any
@@ -811,19 +863,11 @@
   // v_5.5 (2026-12-24, user: "chnage the the celbiration page completely / it should have more vibe / take help from the
   // agen / think how we can more make it beautiful"): the two days as night and morning. The evening before opens under
   // the stars, an Agnes garden of fairy lights and lanterns in a gold arch with lights twinkling over it; the wedding day
-  // in the morning sun, an Agnes mandap (v_6: the Saptapadi film, below). Between them the sky turns from night to dawn and a sun rises.
+  // in the morning sun, an Agnes mandap with slow rays. Between them the sky turns from night to dawn and a sun rises.
   // Each event hangs on a gold thread in a gold medallion with its own Agnes watercolour; the muhurta's medallion glows.
+  // v_6.1 (2026-12-25, user: "return to old 4 piller image attach that to website and publish / remove the supari vedio
+  // too"): v_6's Saptapadi film (pheras_v6.mp4) is off the page again; the wedding day has its four-pillar mandap back
   const CEL_ART = ["sakharpuda", "engagement", "sangeet", "haldi", "saptapadi", "wedding"];
-  // v_6 (2026-12-24, user: "on the wedding day image / that 4 piller / add the same groom and bride takking the round
-  // arround a hawan cound / bhadji also sitting ... make that small 5 seconds vedio from agen ... and put this on 5 seconds
-  // loop"): the wedding day's arch is the Saptapadi, an Agnes film of the couple in their own wedding clothes going round
-  // the fire inside the mandap, then the bride touching a supari with her toe ("they take round and touch 1 supari at
-  // side ... like this till 7 supari"): two 5 s clips that start and end on the same picture, chained into a seamless 10 s
-  // loop (ai_agents/saptapadi_5s.py + saptapadi_loop.py), so it plays round after round. Its first frame is the still
-  // under it until it plays (and the only picture with reduced motion)
-  const PHERAS = '<img src="assets/img/cel/pheras.webp" alt="" loading="lazy" decoding="async">' + (reduced ? "" :
-    '<video class="cel-film" muted loop playsinline preload="none" data-src="assets/video/pheras_v6.mp4" disablepictureinpicture ' +
-    'disableremoteplayback aria-label="The bride and groom walk round the sacred fire; she touches a supari with her toe"></video>');
   const twinkles = Array.from({ length: 16 }, (_, i) => {
     const r = (n) => { const x = Math.sin(i * 91.7 + n * 47.3) * 43758.5453; return x - Math.floor(x); };
     return `<i class="cel-tw" style="left:${(4 + 92 * r(1)).toFixed(1)}%;top:${(6 + 70 * r(2)).toFixed(1)}%;animation-delay:${(-3 * r(3)).toFixed(2)}s;animation-duration:${(2.2 + 1.8 * r(4)).toFixed(2)}s"></i>`;
@@ -832,7 +876,7 @@
     const night = k === 0;
     return `
     <article class="cel-day ${night ? "cel-night" : "cel-morning"}">
-      <div class="cel-hero reveal">${night ? `<img src="assets/img/cel/night.webp" alt="" loading="lazy" decoding="async">${twinkles}` : PHERAS}</div>
+      <div class="cel-hero reveal"><img src="assets/img/cel/${night ? "night" : "morning"}.webp" alt="" loading="lazy" decoding="async">${night ? twinkles : '<i class="cel-rays"></i>'}</div>
       <h3 class="cel-title reveal">${d.title}</h3><p class="cel-date reveal">${d.label}</p>
       <ol class="cel-events reveal">${d.events.map((e) => {
         const art = CEL_ART.includes(e.name.toLowerCase()) ? e.name.toLowerCase() : "";
@@ -845,39 +889,6 @@
       }).join("")}</ol>
     </article>`;
   }).join('\n    <div class="cel-dawn reveal" aria-hidden="true"><i class="cel-sun"></i></div>');
-
-  // the Saptapadi film loads as the guest nears the wedding day and plays while a third of it is on screen (as the varmala:
-  // until it has a source, every tap starts and stops it, so that Safari lets it play by itself later)
-  (() => {
-    const film = $(".cel-film");
-    if (!film) return;
-    const load = () => {
-      if (film.getAttribute("src")) return;
-      film.preload = "auto";
-      film.src = film.dataset.src;
-    };
-    const prime = () => {
-      if (film.getAttribute("src")) return;
-      const p = film.play();
-      if (p && p.catch) p.catch(() => {});
-      film.pause();
-    };
-    ["touchstart", "pointerup", "touchend", "click", "keydown"].forEach((t) =>
-      document.addEventListener(t, prime, { capture: true, passive: true }));
-    let seen = false;
-    const play = () => { load(); playVideo(film, () => { if (seen) play(); }); };
-    film.addEventListener("playing", () => film.classList.add("on"));
-    new IntersectionObserver((es, ob) => {
-      if (!es.some((e) => e.isIntersecting)) return;
-      ob.disconnect();
-      load();
-    }, { rootMargin: "150% 0px" }).observe(film);
-    new IntersectionObserver((es) => {
-      seen = es[es.length - 1].isIntersecting;
-      if (seen) play();
-      else if (!film.paused) film.pause();
-    }, { threshold: 0.35 }).observe(film);
-  })();
 
   // ------------------------------------------------------------------ venue
   const V = D.venue;
